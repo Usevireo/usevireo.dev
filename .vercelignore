@@ -1,0 +1,7 @@
+# Files that should not be published on usevireo.dev
+social/
+SETUP-LOGIN.md
+.claude/
+social$n-1600x900.png
+README.md
+.gitignore

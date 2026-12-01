@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Changelog | Vireo</title>
+<meta name="description" content="Dated list of everything Vireo has shipped, with a link to try each item." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ffb547'/%3E%3Cpath d='M12 3.5 19.8 8 12 12.5 4.2 8Z' fill='none' stroke='%231b1a22' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M4.2 9.9 11 13.8v7.7l-6.8-3.9Z' fill='%231b1a22'/%3E%3Cpath d='M19.8 9.9 13 13.8v7.7l6.8-3.9Z' fill='%231b1a22' fill-opacity='.55'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#1b1a22;--paper:#fefefe;--amber:#ffb547;--win:#e4e2dc;--green:#2f8f6a;--mono:"JetBrains Mono",monospace;--term:"VT323",monospace;--sans:"Inter Tight",Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  .mark{display:inline-block;width:19px;height:19px}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1.5px solid var(--ink);position:sticky;top:0;background:rgba(254,254,254,.94);backdrop-filter:blur(6px);z-index:5}
+  header .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;letter-spacing:-.035em;text-decoration:none}
+  header .ptile{width:28px;height:28px;background:var(--amber);border:1.5px solid var(--ink);display:grid;place-items:center}
+  header .tag{font:17px var(--term);background:var(--ink);color:#f1efe8;padding:0 6px}
+  header nav{margin-left:auto;display:flex;gap:4px}
+  header nav a{font:500 14px var(--sans);text-decoration:none;padding:7px 10px}
+  header nav a:hover{background:var(--ink);color:#fff}
+  @media (max-width:600px){header nav a:not(:last-child):not([href="docs.html"]){display:none}}
+  .hero{background:var(--amber);border-bottom:1.5px solid var(--ink);background-image:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.3px);background-size:6px 6px}
+  .hero .in{max-width:900px;margin:0 auto;padding:64px 22px 48px}
+  .hero .chip{display:inline-block;font:19px var(--term);background:var(--ink);color:#f1efe8;padding:0 8px}
+  h1{font-weight:600;font-size:clamp(44px,7vw,84px);letter-spacing:-.06em;line-height:1;margin-top:14px}
+  .lede{font-size:18px;line-height:1.5;max-width:680px;margin-top:16px;background:var(--paper);border:1.5px solid var(--ink);padding:14px 16px;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+  .meta{margin-top:16px;font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  main{max-width:900px;margin:0 auto;padding:40px 22px 90px}
+  .day{display:grid;grid-template-columns:150px 1fr;gap:28px;padding:28px 0;border-bottom:1.5px solid rgba(0,0,0,.12)}
+  .day>time{font:22px var(--term);position:sticky;top:76px;align-self:start}
+  .day>time b{display:block;font-weight:400;background:var(--ink);color:var(--amber);padding:0 8px;width:max-content}
+  .entries{display:flex;flex-direction:column;gap:16px}
+  .e{background:var(--win);border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+  .e .bar{background:var(--ink);color:#f1efe8;font:17px var(--term);padding:2px 10px;display:flex;justify-content:space-between;gap:10px}
+  .e .bar .t{background:var(--green);color:#fff;padding:0 6px}
+  .e .bd{padding:14px 16px}
+  .e h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .e ul{margin:10px 0 0 18px;font-size:15px;line-height:1.55}
+  .e .go{display:inline-block;margin-top:12px;font:500 14px var(--sans);text-decoration:none;border-bottom:2px solid;padding-bottom:1px}
+  .ev{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:13px var(--mono)}
+  .ev span{font:16px var(--term);background:#1b1a22;color:#f1efe8;padding:0 6px}
+  .ev a{text-decoration:none;border:1.5px solid var(--ink);background:#fff;padding:2px 8px}
+  .ev a:hover{background:var(--amber)}
+  .ev code{font:inherit;font-weight:500}
+  .note{margin-top:36px;font:13px/1.6 var(--mono);border:1.5px dashed rgba(0,0,0,.4);padding:14px 16px}
+  footer{border-top:1.5px solid var(--ink);padding:18px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+  footer a{text-decoration:none}
+  @media (max-width:700px){.day{grid-template-columns:1fr;gap:12px}.day>time{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><span class="ptile"><svg class="mark" viewBox="0 0 24 24"><path d="M12 2.6 20.6 7.6 12 12.6 3.4 7.6Z" fill="none" stroke="#1b1a22" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.4 9.7 11 14.1v8.3l-7.6-4.4Z" fill="#1b1a22"/><path d="M20.6 9.7 13 14.1v8.3l7.6-4.4Z" fill="#1b1a22" fill-opacity=".55"/></svg></span>Vireo <span class="tag">changelog</span></a>
+  <nav><a href="index.html#product">Product</a><a href="index.html#playground">Playground</a><a href="docs.html">Docs</a><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/usevireo" target="_blank" rel="noopener">X</a></nav>
+</header>
+
+<section class="hero"><div class="in">
+  <span class="chip">changelog</span>
+  <h1>What we shipped.</h1>
+  <p class="lede">Every entry is dated and links to something you can open on this site today. Code changes link the exact commit in the public repository. The playground runs a rule-based prototype in your browser. It shows how Vireo Decide works and is not the trained model.</p>
+  <p class="meta">Last updated 1 Dec 2026 · newest first · <a href="https://heyresearch.xyz/project/vireo" target="_blank" rel="noopener">counted by HEY Research Lab</a> · <a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">source on GitHub</a> · <a href="https://x.com/usevireo" target="_blank" rel="noopener">updates on X</a></p>
+</div></section>
+
+<main>
+  <section class="day" id="2026-12-01">
+    <time datetime="2026-12-01"><b>1 Dec 2026</b>Monday</time>
+    <div class="entries">
+      <article class="e" id="whole-words"><div class="bar"><span>engine</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Whole-word matching</h2>
+        <ul><li>Tick "Whole words only" and short keywords stop matching inside longer words: "how" no longer matches "show".</li>
+          <li>Example: "Please show me the invoice" goes from urgency medium 0.53 to medium 0.72, because "how" stops competing.</li>
+          <li>Make a single keyword strict with an = prefix, like =how. Off by default, so existing results do not change.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/cc65a9f4ab31a922855d397af31962b7c97bb3d8" target="_blank" rel="noopener">Commit <code>cc65a9f</code></a></p>
+        <a class="go" href="index.html#playground">Try it in the playground →</a></div></article>
+      <article class="e" id="csv-import"><div class="bar"><span>playground</span><span class="t">shipped</span></div><div class="bd">
+        <h2>CSV import</h2>
+        <ul><li>Drop a .csv file on the playground, or use Import CSV, and every message is decided in batch mode.</li>
+          <li>The message, text or body column is found automatically. Quotes and line breaks inside cells are handled.</li>
+          <li>Files exported by Download CSV read straight back in. The engine and the command line read CSV too.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/b62e6bacb7f3660c6875ae9c9a87e893d78a349d" target="_blank" rel="noopener">Commit <code>b62e6ba</code></a></p>
+        <a class="go" href="index.html#playground">Try CSV import →</a></div></article>
+      <article class="e" id="per-field-thresholds"><div class="bar"><span>playground</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Per-field thresholds</h2>
+        <ul><li>Give every field its own bar instead of one threshold for everything.</li>
+          <li>On the sample support messages, keeping 0.8 but giving <code>urgency</code> a 0.5 bar moves 4 of 8 messages from review to auto.</li>
+          <li>Works in single and batch mode, in share links, JSON and CSV, and in the open-source engine.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/1cf2d88d522730c097c0361877bcdb20c6bf7baa" target="_blank" rel="noopener">Commit <code>1cf2d88</code></a></p>
+        <a class="go" href="index.html#playground">Try per-field thresholds →</a></div></article>
+      <article class="e" id="negation"><div class="bar"><span>engine</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Negation handling</h2>
+        <ul><li>"I do not want a refund" no longer counts as a refund request.</li>
+          <li>A keyword is ignored when "not", "no", "never", "don't" or a similar word comes up to four words before it, in the same clause.</li>
+          <li>Ignored words are listed in each answer's explanation. Live on the homepage and the full playground.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/42183690421fd27ac99a40fcf763010406d42901" target="_blank" rel="noopener">Commit <code>4218369</code></a></p>
+        <a class="go" href="https://github.com/Usevireo/vireo-playground/blob/main/docs/how-it-works.md" target="_blank" rel="noopener">How it works →</a></div></article>
+    </div>
+  </section>
+
+  <section class="day" id="2026-11-27">
+    <time datetime="2026-11-27"><b>27 Nov 2026</b>Thursday</time>
+    <div class="entries">
+      <article class="e" id="github"><div class="bar"><span>open source</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Public GitHub repo</h2>
+        <ul><li>The engine behind the playground is public under the MIT license.</li>
+          <li>Includes tests and a command-line example that decides a file of messages and exports CSV.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/a7dfb8674dff32df7480fe398163d182ed9c1c3f" target="_blank" rel="noopener">First commit <code>a7dfb86</code></a> · <a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">Repository</a></p>
+        <a class="go" href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">View on GitHub →</a></div></article>
+      <article class="e" id="batch-mode"><div class="bar"><span>playground</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Batch mode</h2>
+        <ul><li>Switch the playground to Batch and paste up to 200 messages, one per line.</li>
+          <li>Summary of how many messages are fully auto and how many need review.</li>
+          <li>Download the whole batch as CSV, or copy it as JSON.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/a7dfb8674dff32df7480fe398163d182ed9c1c3f" target="_blank" rel="noopener">Commit <code>a7dfb86</code></a> · <a href="https://github.com/Usevireo/vireo-playground/commit/83f219388925de1ffb0885efab55d474c2523e65" target="_blank" rel="noopener">CSV safety <code>83f2193</code></a></p>
+        <a class="go" href="index.html#playground">Try batch mode →</a></div></article>
+      <article class="e" id="share-link"><div class="bar"><span>playground</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Share a decision by link, Copy JSON</h2>
+        <ul><li>"Copy share link" creates a link that reopens the same template, message, threshold and result.</li>
+          <li>The decision is stored in the link itself. No account and no server.</li>
+          <li>"Copy JSON" copies the output with value, confidence and route for each field.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/ffbb1dc268271e2a9ee720f55affc767562e4988" target="_blank" rel="noopener">Commit <code>ffbb1dc</code></a></p>
+        <a class="go" href="index.html#playground">Try sharing a decision →</a></div></article>
+      <article class="e" id="homepage-playground"><div class="bar"><span>website</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Playground on the homepage</h2>
+        <ul><li>The playground now lives in the "Try It Here" section of usevireo.dev, no separate page needed.</li>
+          <li>Pick a template, use an example or your own text, and drag the threshold to see fields move between auto and review.</li></ul>
+        <a class="go" href="index.html#playground">Open the section →</a></div></article>
+      <article class="e" id="playground-v1"><div class="bar"><span>playground</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Playground v1: custom fields and templates</h2>
+        <ul><li>Define your own fields: add, rename or delete fields and their options.</li>
+          <li>Three templates to start from: support triage, payment risk, moderation.</li>
+          <li>Your schema is saved in your browser.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/178760f5fa397ff4c15933535cd25488fb90dff9" target="_blank" rel="noopener">Commit <code>178760f</code></a> · <a href="https://github.com/Usevireo/vireo-playground/commit/a7dfb8674dff32df7480fe398163d182ed9c1c3f" target="_blank" rel="noopener">Templates <code>a7dfb86</code></a></p>
+        <a class="go" href="playground.html">Open the full playground →</a></div></article>
+      <article class="e" id="playground-v0"><div class="bar"><span>playground</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Playground v0</h2>
+        <ul><li>First public demo: paste a support message and get typed fields back.</li>
+          <li>Each field has a confidence score and is routed to auto or review by a threshold you control.</li>
+          <li>Every answer explains which words it was based on.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/a7dfb8674dff32df7480fe398163d182ed9c1c3f" target="_blank" rel="noopener">Commit <code>a7dfb86</code></a></p></div></article>
+    </div>
+  </section>
+
+  <section class="day" id="2026-11-26">
+    <time datetime="2026-11-26"><b>26 Nov 2026</b>Wednesday</time>
+    <div class="entries">
+      <article class="e" id="token"><div class="bar"><span>token</span><span class="t">launched</span></div><div class="bd">
+        <h2>$VIREO launched on Pons (Robinhood Chain)</h2>
+        <ul><li>Launched at 13:00 UTC with a supply of 1,000,000,000.</li>
+          <li>Token section added to the website with the contract address and links to Pons, DEX Screener and FOMO.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://ponsfamily.com/launchpad/0x1db2985a29fcd16a6c70f1c9f169440bd299bddf" target="_blank" rel="noopener">On-chain <code>0x1db2…bddf</code></a></p>
+        <a class="go" href="index.html#token">See the token section →</a></div></article>
+      <article class="e" id="website"><div class="bar"><span>website</span><span class="t">shipped</span></div><div class="bd">
+        <h2>usevireo.dev and docs</h2>
+        <ul><li>First version of the website and the documentation page.</li></ul>
+        <a class="go" href="docs.html">Read the docs →</a></div></article>
+    </div>
+  </section>
+
+  <p class="note">Missing something, or want to suggest what we build next? Reply to any post on <a href="https://x.com/usevireo" target="_blank" rel="noopener">@usevireo</a>. New entries are added here on the day they ship.</p>
+</main>
+
+<footer><span>© 2026 Vireo</span><span><a href="index.html">Home</a> · <a href="index.html#playground">Playground</a> · <a href="docs.html">Docs</a></span></footer>
+</body>
+</html>

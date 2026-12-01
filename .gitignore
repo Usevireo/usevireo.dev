@@ -1,0 +1,7 @@
+# Not part of the website
+social/
+SETUP-LOGIN.md
+.claude/
+social$n-1600x900.png
+*.log
+.DS_Store

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Documentation | Vireo</title>
+<meta name="description" content="Vireo Decide API documentation: quickstart, concepts, API reference, guides and SDKs." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ffb547'/%3E%3Cpath d='M12 3.5 19.8 8 12 12.5 4.2 8Z' fill='none' stroke='%231b1a22' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M4.2 9.9 11 13.8v7.7l-6.8-3.9Z' fill='%231b1a22'/%3E%3Cpath d='M19.8 9.9 13 13.8v7.7l6.8-3.9Z' fill='%231b1a22' fill-opacity='.55'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<style>
+  .vtile{background:#ffb547!important;color:#1b1a22!important;padding:.14em;box-sizing:content-box}
+  :root{--ink:#1b1a22;--paper:#fefefe;--amber:#ffb547;--amber-soft:#fff3df;--violet:#6b5cff;--line:#e6e3dc;--muted:#6c6a75;--mono:"JetBrains Mono",monospace;--term:"VT323",monospace;--sans:"Inter Tight",Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  ::selection{background:var(--ink);color:var(--amber)}
+  .mark{display:inline-block;width:1em;height:1em;flex:none}
+
+  /* top bar */
+  header.top{position:sticky;top:0;z-index:40;height:56px;display:flex;align-items:center;gap:18px;padding:0 20px;background:rgba(254,254,254,.92);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--ink)}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;letter-spacing:-.035em;text-decoration:none}
+  .brand .mark{width:20px;height:20px}
+  .brand .tag{font:17px var(--term);background:var(--ink);color:#f1efe8;padding:0 6px;letter-spacing:0;font-weight:400}
+  .search{flex:1;max-width:420px;margin-left:24px;position:relative}
+  .search input{width:100%;font:14px var(--sans);padding:8px 12px 8px 34px;border:1.5px solid var(--ink);background:#fff;outline:none}
+  .search input:focus{box-shadow:3px 3px 0 var(--amber)}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;opacity:.55}
+  .search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:11px var(--mono);border:1px solid #ccc;padding:1px 5px;color:var(--muted)}
+  .top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .top nav a{font:500 14px var(--sans);text-decoration:none;padding:7px 10px;display:flex;align-items:center;gap:6px;transition:background .2s,color .2s}
+  .top nav a:hover{background:var(--ink);color:#fff}
+  .top nav .dark{background:var(--ink);color:#fff}
+  .top nav .dark:hover{background:var(--amber);color:var(--ink)}
+  .top nav .xbtn .mark{width:14px;height:14px}
+  .burger{display:none;background:none;border:1.5px solid var(--ink);padding:5px 8px;font:500 13px var(--sans);cursor:pointer}
+
+  /* layout */
+  .wrap{display:grid;grid-template-columns:270px minmax(0,1fr) 220px;max-width:1440px;margin:0 auto}
+  aside.side{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;border-right:1.5px solid var(--line);padding:24px 16px 40px 20px}
+  .side h6{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px 8px;font-weight:400}
+  .side h6:first-child{margin-top:0}
+  .side a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;font-size:14.5px;padding:6px 8px;border-left:2px solid transparent;color:#3a3844}
+  .side a:hover{background:#f4f2ec;color:var(--ink)}
+  .side a.on{border-left-color:var(--ink);background:var(--amber-soft);color:var(--ink);font-weight:500}
+  .side a .m{font:10px var(--mono);padding:1px 5px;border:1px solid currentColor;opacity:.7}
+  .side .ver{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--ink);padding:7px 10px;font-size:13px;margin-bottom:18px;background:#fff}
+  .side .ver b{font-weight:500}
+  .side .ver span{font:11px var(--mono);background:#d9f2e4;color:#1d6b48;padding:1px 6px}
+  .noresult{font-size:13px;color:var(--muted);padding:8px;display:none}
+
+  main{padding:44px 56px 80px;min-width:0}
+  .crumbs{font:12px var(--mono);color:var(--muted);margin-bottom:14px}
+  .crumbs a{text-decoration:none}
+  main h1{font-weight:500;font-size:52px;letter-spacing:-.045em;line-height:1}
+  .lede{font-size:19px;line-height:1.5;color:#3a3844;margin:18px 0 10px;max-width:720px}
+  .meta{display:flex;gap:16px;font:12px var(--mono);color:var(--muted);margin:16px 0 8px;flex-wrap:wrap}
+  section.doc{padding-top:44px;margin-top:44px;border-top:1.5px solid var(--line)}
+  section.doc:first-of-type{border-top:0;margin-top:20px}
+  .kicker{font:17px var(--term);background:var(--ink);color:#f1efe8;padding:0 6px;display:inline-block;margin-bottom:12px}
+  main h2{font-weight:500;font-size:34px;letter-spacing:-.035em;line-height:1.1;margin-bottom:14px;position:relative}
+  main h3{font-weight:500;font-size:21px;letter-spacing:-.02em;margin:30px 0 10px}
+  main h2 .anchor,main h3 .anchor{opacity:0;margin-left:8px;text-decoration:none;color:var(--muted);font-weight:400;transition:opacity .2s}
+  main h2:hover .anchor,main h3:hover .anchor{opacity:1}
+  main p{font-size:16px;line-height:1.7;color:#2d2b35;margin:12px 0;max-width:760px}
+  main ul,main ol{margin:12px 0 12px 22px;max-width:740px}
+  main li{font-size:16px;line-height:1.7;color:#2d2b35;margin:4px 0}
+  main code:not(pre code){font:13.5px var(--mono);background:#f2efe8;border:1px solid var(--line);padding:1px 5px}
+  main strong{font-weight:600}
+
+  /* callouts */
+  .note{border:1.5px solid var(--ink);background:var(--amber-soft);padding:14px 16px 14px 16px;margin:20px 0;max-width:760px;display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:15px;line-height:1.6}
+  .note .ic{font:17px var(--term);background:var(--ink);color:var(--amber);padding:0 6px;height:max-content}
+  .note.warn{background:#fde8e8}.note.warn .ic{color:#ff9b9b}
+  .note.tip{background:#e7f6ee}.note.tip .ic{color:#9ee6c9}
+  .note p{margin:0;font-size:15px}
+
+  /* code */
+  .code{margin:18px 0;border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.18);max-width:820px;background:#16151d}
+  .code .hd{display:flex;align-items:center;background:var(--ink);color:#f1efe8;font:16px var(--term)}
+  .code .hd button.t{background:none;border:0;color:#a9a6b5;font:16px var(--term);padding:4px 12px;cursor:pointer;border-right:1px solid #33313d}
+  .code .hd button.t.on{color:#fff;background:#2b2936}
+  .code .hd .fname{padding:4px 12px;color:#cfccdb}
+  .code .hd .copy{margin-left:auto;background:none;border:0;color:#cfccdb;font:12px var(--mono);padding:4px 12px;cursor:pointer}
+  .code .hd .copy:hover{color:var(--amber)}
+  .code pre{color:#e9e6dc;font:13px/1.7 var(--mono);padding:16px 18px;overflow:auto;display:none}
+  .code pre.on{display:block}
+  .k{color:#ffb547}.s{color:#9ee6c9}.c{color:#7d7a8c}.n{color:#b9a8ff}.f{color:#8fc7ff}
+
+  /* endpoint */
+  .ep{display:flex;align-items:center;gap:10px;font:14px var(--mono);border:1.5px solid var(--ink);padding:10px 12px;background:#fff;max-width:820px;margin:16px 0}
+  .ep .verb{font-weight:500;padding:2px 8px;color:#fff;background:#2f8f6a}
+  .ep .verb.get{background:#4b5bd6}
+  .ep .base{color:var(--muted)}
+
+  /* tables */
+  .tbl{width:100%;max-width:820px;border-collapse:collapse;margin:16px 0;font-size:14.5px}
+  .tbl th{text-align:left;font:11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:400;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+  .tbl td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+  .tbl td:first-child{white-space:nowrap}
+  .tbl td code{white-space:nowrap}
+  .req{font:10px var(--mono);color:#c22d2d;margin-left:6px;text-transform:uppercase}
+  .typ{font:12px var(--mono);color:var(--muted);display:block;margin-top:2px}
+
+  /* steps */
+  .steps{counter-reset:s;list-style:none;margin-left:0!important}
+  .steps>li{counter-increment:s;position:relative;padding-left:44px;margin:22px 0}
+  .steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;display:grid;place-items:center;background:var(--ink);color:var(--amber);font:18px var(--term)}
+  .steps>li>b{display:block;font-weight:500;font-size:17px;margin-bottom:2px}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:820px;margin:22px 0}
+  .card{border:1.5px solid var(--ink);padding:16px;text-decoration:none;background:#fff;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--amber)}
+  .card b{display:block;font-weight:500;font-size:16px;margin:10px 0 4px}
+  .card span{font-size:13.5px;color:var(--muted);line-height:1.5;display:block}
+  .card i{font:16px var(--term);font-style:normal;background:var(--amber);padding:0 5px}
+
+  .check{list-style:none;margin-left:0!important}
+  .check li{padding-left:28px;position:relative}
+  .check li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border:1.5px solid var(--ink);background:#fff}
+  .check li.done::before{background:var(--ink);box-shadow:inset 0 0 0 2.5px #fff}
+
+  .cl{border-left:1.5px solid var(--ink);padding:2px 0 2px 18px;margin:20px 0;max-width:760px}
+  .cl .d{font:12px var(--mono);color:var(--muted)}
+  .cl b{font-weight:500;font-size:17px;display:block;margin:4px 0}
+
+  .pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:820px;margin-top:60px}
+  .pager a{border:1.5px solid var(--ink);padding:14px 16px;text-decoration:none;transition:background .2s}
+  .pager a:hover{background:var(--amber-soft)}
+  .pager span{font:11px var(--mono);color:var(--muted);text-transform:uppercase}
+  .pager b{display:block;font-weight:500;font-size:17px;margin-top:4px}
+  .pager a:last-child{text-align:right}
+  .feedback{display:flex;align-items:center;gap:10px;margin-top:40px;font-size:14px;color:var(--muted);max-width:820px;border-top:1.5px solid var(--line);padding-top:20px;flex-wrap:wrap}
+  .feedback button{font:500 13px var(--sans);border:1.5px solid var(--ink);background:#fff;padding:5px 12px;cursor:pointer}
+  .feedback button:hover{background:var(--amber)}
+  .feedback .edit{margin-left:auto;color:var(--ink)}
+
+  aside.toc{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:44px 20px 40px 10px}
+  .toc h6{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:400;margin-bottom:10px}
+  .toc a{display:block;text-decoration:none;font-size:13px;padding:4px 0 4px 10px;border-left:1.5px solid var(--line);color:var(--muted)}
+  .toc a.on{border-left-color:var(--ink);color:var(--ink);font-weight:500}
+  .toc .help{margin-top:26px;border:1.5px solid var(--ink);padding:12px;font-size:13px;line-height:1.5;background:#fff}
+  .toc .help a{border:0;padding:0;display:inline;color:var(--ink);text-decoration:underline}
+  .toc .xfollow{display:flex!important;align-items:center;gap:8px;margin-top:10px;border:1.5px solid var(--ink)!important;padding:8px 10px!important;color:var(--ink)!important;font-weight:500;transition:background .2s}
+  .toc .xfollow:hover{background:var(--ink);color:#fff!important}
+  .toc .xfollow .mark{width:13px;height:13px}
+
+  footer.dfoot{border-top:1.5px solid var(--ink);padding:18px 24px;display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:10px}
+  footer.dfoot div{display:flex;gap:20px;align-items:center}
+  footer.dfoot a{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  footer.dfoot a:hover{text-decoration:underline}
+
+  @media (max-width:1180px){.wrap{grid-template-columns:250px minmax(0,1fr)}aside.toc{display:none}}
+  @media (max-width:820px){
+    .wrap{grid-template-columns:1fr}
+    aside.side{position:fixed;top:56px;left:0;width:290px;background:#fff;z-index:30;transform:translateX(-100%);transition:transform .3s;border-right:1.5px solid var(--ink)}
+    aside.side.open{transform:none}
+    .burger{display:block}.search{display:none}
+    main{padding:30px 18px 60px}main h1{font-size:38px}
+    .cards,.pager{grid-template-columns:1fr}
+    .top nav a:not(.dark):not(.xbtn):not([data-signin]){display:none}
+    .top nav a[aria-label="Vireo on GitHub"]{display:none}
+    main{min-width:0}.tbl{display:block;overflow-x:auto}.ep{flex-wrap:wrap;overflow-wrap:anywhere}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="vmark" viewBox="0 0 24 24"><path d="M12 2.6 20.6 7.6 12 12.6 3.4 7.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.4 9.7 11 14.1v8.3l-7.6-4.4Z" fill="currentColor"/><path d="M20.6 9.7 13 14.1v8.3l7.6-4.4Z" fill="currentColor" fill-opacity=".55"/></symbol>
+  <symbol id="xlogo" viewBox="0 0 24 24"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z"/></symbol>
+  <symbol id="ghlogo" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></symbol>
+</svg>
+
+<header class="top">
+  <button class="burger" id="burger" aria-label="Open navigation">☰ Menu</button>
+  <a href="index.html" class="brand"><svg class="mark vtile"><use href="#vmark"/></svg>Vireo <span class="tag">docs</span></a>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search documentation" aria-label="Search documentation"><kbd>/</kbd></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="#api-decide">API reference</a>
+    <a href="#changelog">Changelog</a>
+    <a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener" class="xbtn" aria-label="Vireo on GitHub" title="Source on GitHub"><svg class="mark"><use href="#ghlogo"/></svg></a><a href="https://x.com/usevireo" target="_blank" rel="noopener" class="xbtn" aria-label="Vireo on X"><svg class="mark"><use href="#xlogo"/></svg></a>
+    <a href="#" data-signin>Sign in</a>
+    <a href="index.html#playground" class="dark">Try the playground</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <aside class="side" id="side">
+    <div class="ver"><b>Vireo Decide API</b><span>preview</span></div>
+    <div id="sideLinks">
+      <h6>Getting started</h6>
+      <a href="#intro">Introduction</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#auth">Authentication</a>
+      <h6>Core concepts</h6>
+      <a href="#schemas">Schemas and decisions</a>
+      <a href="#calibration">Probabilities and calibration</a>
+      <a href="#thresholds">Confidence thresholds</a>
+      <a href="#versioning">Determinism and versioning</a>
+      <h6>API reference</h6>
+      <a href="#api-decide">Create a decision <span class="m">POST</span></a>
+      <a href="#api-batches">Create a batch <span class="m">POST</span></a>
+      <a href="#api-batch-get">Retrieve a batch <span class="m">GET</span></a>
+      <a href="#api-models">List models <span class="m">GET</span></a>
+      <a href="#errors">Errors</a>
+      <a href="#limits">Rate limits</a>
+      <h6>Guides</h6>
+      <a href="#migrate">Migrating from an LLM</a>
+      <a href="#evaluate">Evaluating accuracy</a>
+      <a href="#checklist">Production checklist</a>
+      <h6>Resources</h6>
+      <a href="#sdks">SDKs and libraries</a>
+      <a href="#security">Data and security</a>
+      <a href="#changelog">Changelog</a>
+    </div>
+    <div class="noresult" id="noresult">No pages match your search.</div>
+  </aside>
+
+  <main id="main">
+    <div class="crumbs"><a href="index.html">Vireo</a> / Docs / <span id="crumb">Introduction</span></div>
+    <h1>Vireo Decide documentation</h1>
+    <p class="lede">Everything you need to call Vireo Decide from your application: how the model works, how to authenticate, the full API reference, and practical guides for taking it to production.</p>
+    <div class="meta"><span>Last updated 1 Dec 2026</span><span>·</span><span>API design preview</span><span>·</span><span id="readtime"></span></div>
+    <div class="note warn"><span class="ic">PREVIEW</span><p><strong>The hosted API described on this page is planned and not available yet.</strong> There are no API keys, plans or SDKs to use today, and the numbers in these docs are design targets, not measurements. What runs today is the free <a href="index.html#playground">playground</a> and the open-source engine on <a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a>, which use the same schema, output and threshold ideas. Every release is dated on the <a href="changelog.html">changelog</a>.</p></div>
+
+    <!-- INTRODUCTION -->
+    <section class="doc" id="intro">
+      <span class="kicker">Getting started</span>
+      <h2>Introduction<a class="anchor" href="#intro">#</a></h2>
+      <p>Vireo Decide is a decision model. You send it a piece of input, such as a support ticket, an invoice, a product listing or a log line, together with a schema that lists the fields you want back. For every field the model returns a value and a probability that the value is correct.</p>
+      <p>Unlike a general-purpose language model, Vireo Decide never produces free text. Each field is resolved by scoring the allowed values directly, so the response always conforms to your schema, and all fields in a request are computed in a single parallel pass. In practice this makes it faster and considerably cheaper than generating JSON with an LLM, and the probabilities are calibrated well enough to automate on.</p>
+      <h3>When to use Vireo Decide</h3>
+      <ul>
+        <li><strong>Classification and routing:</strong> ticket triage, intent detection, content moderation, lead qualification.</li>
+        <li><strong>Extraction into fixed fields:</strong> pulling dates, amounts, categories or flags out of unstructured text.</li>
+        <li><strong>Scoring:</strong> risk levels, priority, sentiment, relevance.</li>
+      </ul>
+      <p>It is not designed for open-ended writing, conversation, summarisation or multi-step planning. For those tasks, use a general-purpose model and consider Vireo Decide for the routing and validation steps around it.</p>
+      <div class="cards">
+        <a class="card" href="#quickstart"><i>01</i><b>Quickstart</b><span>Make your first request in under five minutes.</span></a>
+        <a class="card" href="#api-decide"><i>02</i><b>API reference</b><span>Every endpoint, parameter and response field.</span></a>
+        <a class="card" href="#migrate"><i>03</i><b>Migrate from an LLM</b><span>Move an existing prompt to a schema step by step.</span></a>
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section class="doc" id="quickstart">
+      <span class="kicker">Getting started</span>
+      <h2>Quickstart<a class="anchor" href="#quickstart">#</a></h2>
+      <p>This guide takes you from a new account to a working request. You will need Python 3.9 or later, or Node.js 18 or later.</p>
+      <ol class="steps">
+        <li><b>Create an API key</b>Sign in to the Vireo Console and open <em>API keys</em>. Create a key and store it somewhere safe. Keys are only shown once.</li>
+        <li><b>Install the SDK</b>
+          <div class="code" data-group="install"><div class="hd"><button class="t on" data-l="py">Python</button><button class="t" data-l="ts">TypeScript</button><button class="copy">Copy</button></div>
+<pre class="on" data-l="py">pip install vireo</pre>
+<pre data-l="ts">npm install @vireo/sdk</pre></div>
+        </li>
+        <li><b>Set your key as an environment variable</b>
+          <div class="code"><div class="hd"><span class="fname">shell</span><button class="copy">Copy</button></div>
+<pre class="on">export VIREO_API_KEY=<span class="s">"vr_live_..."</span></pre></div>
+        </li>
+        <li><b>Make your first decision</b>
+          <div class="code" data-group="first"><div class="hd"><button class="t on" data-l="py">Python</button><button class="t" data-l="ts">TypeScript</button><button class="t" data-l="sh">cURL</button><button class="copy">Copy</button></div>
+<pre class="on" data-l="py"><span class="k">from</span> vireo <span class="k">import</span> Vireo
+<span class="k">from</span> pydantic <span class="k">import</span> BaseModel
+<span class="k">from</span> typing <span class="k">import</span> Literal
+
+<span class="k">class</span> <span class="n">Triage</span>(BaseModel):
+    is_refund_request: bool
+    urgency: Literal[<span class="s">"low"</span>, <span class="s">"medium"</span>, <span class="s">"high"</span>]
+    team: Literal[<span class="s">"billing"</span>, <span class="s">"support"</span>, <span class="s">"sales"</span>]
+
+client = Vireo()
+result = client.<span class="f">decide</span>(
+    model=<span class="s">"decide-1.2"</span>,
+    input=<span class="s">"I was charged twice for my November invoice. Please refund one."</span>,
+    schema=Triage,
+)
+
+<span class="f">print</span>(result.team.value, result.team.p)   <span class="c"># billing 0.93</span></pre>
+<pre data-l="ts"><span class="k">import</span> { Vireo } <span class="k">from</span> <span class="s">"@vireo/sdk"</span>;
+<span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
+
+<span class="k">const</span> Triage = z.object({
+  is_refund_request: z.boolean(),
+  urgency: z.enum([<span class="s">"low"</span>, <span class="s">"medium"</span>, <span class="s">"high"</span>]),
+  team: z.enum([<span class="s">"billing"</span>, <span class="s">"support"</span>, <span class="s">"sales"</span>]),
+});
+
+<span class="k">const</span> client = <span class="k">new</span> Vireo();
+<span class="k">const</span> result = <span class="k">await</span> client.<span class="f">decide</span>({
+  model: <span class="s">"decide-1.2"</span>,
+  input: <span class="s">"I was charged twice for my November invoice. Please refund one."</span>,
+  schema: Triage,
+});
+
+console.<span class="f">log</span>(result.team.value, result.team.p); <span class="c">// billing 0.93</span></pre>
+<pre data-l="sh">curl https://api.usevireo.dev/v1/decide \
+  -H <span class="s">"Authorization: Bearer $VIREO_API_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{
+    "model": "decide-1.2",
+    "input": "I was charged twice for my November invoice. Please refund one.",
+    "schema": {
+      "is_refund_request": { "type": "boolean" },
+      "urgency": { "enum": ["low", "medium", "high"] },
+      "team": { "enum": ["billing", "support", "sales"] }
+    }
+  }'</span></pre></div>
+        </li>
+        <li><b>Act on the result</b>Use the probability to decide whether to proceed automatically. See <a href="#thresholds">Confidence thresholds</a> for a recommended approach.</li>
+      </ol>
+      <div class="note tip"><span class="ic">TIP</span><p>The Developer plan includes 50M free input tokens each month. Requests made with a <code>vr_test_</code> key are free and rate limited to 20 requests per second.</p></div>
+    </section>
+
+    <!-- AUTH -->
+    <section class="doc" id="auth">
+      <span class="kicker">Getting started</span>
+      <h2>Authentication<a class="anchor" href="#auth">#</a></h2>
+      <p>The API uses bearer token authentication. Include your key in the <code>Authorization</code> header of every request. All requests must be made over HTTPS; plain HTTP requests are rejected.</p>
+      <div class="code"><div class="hd"><span class="fname">http</span><button class="copy">Copy</button></div>
+<pre class="on">Authorization: Bearer vr_live_8f2c...e41a</pre></div>
+      <table class="tbl">
+        <tr><th>Key prefix</th><th>Environment</th><th>Billing</th></tr>
+        <tr><td><code>vr_live_</code></td><td>Production</td><td>Billed per input token</td></tr>
+        <tr><td><code>vr_test_</code></td><td>Development</td><td>Free, limited to 20 requests per second</td></tr>
+      </table>
+      <h3>Scoped keys</h3>
+      <p>Keys can be restricted to specific endpoints, models or IP ranges. We recommend creating a separate key per service so that a leaked key can be revoked without affecting other systems.</p>
+      <div class="note warn"><span class="ic">WARN</span><p>Never expose a live key in client-side code or a public repository. If a key is leaked, revoke it immediately from the Console. We automatically revoke keys that we detect in public GitHub repositories and notify the account owner.</p></div>
+    </section>
+
+    <!-- SCHEMAS -->
+    <section class="doc" id="schemas">
+      <span class="kicker">Core concepts</span>
+      <h2>Schemas and decisions<a class="anchor" href="#schemas">#</a></h2>
+      <p>A schema describes the fields you want back. You can pass a JSON Schema object directly, or let the SDK convert a Pydantic model or Zod object for you. Each field becomes one decision.</p>
+      <h3>Supported field types</h3>
+      <table class="tbl">
+        <tr><th>Type</th><th>JSON Schema</th><th>Notes</th></tr>
+        <tr><td>Boolean</td><td><code>{"type": "boolean"}</code></td><td>Returns <code>true</code> or <code>false</code>.</td></tr>
+        <tr><td>Enum</td><td><code>{"enum": [...]}</code></td><td>Up to 512 options. Option names are used as part of the input, so make them descriptive.</td></tr>
+        <tr><td>Integer</td><td><code>{"type": "integer", "minimum": 0, "maximum": 10}</code></td><td>Bounded range required, up to 1,000 values.</td></tr>
+        <tr><td>Number</td><td><code>{"type": "number"}</code></td><td>Extracted from the input text. Probability reflects extraction confidence.</td></tr>
+        <tr><td>Multi-label</td><td><code>{"type": "array", "items": {"enum": [...]}}</code></td><td>Each option receives an independent probability.</td></tr>
+        <tr><td>Span</td><td><code>{"type": "string", "x-vireo": "span"}</code></td><td>Returns a substring of the input, such as a name or order ID.</td></tr>
+      </table>
+      <h3>Field descriptions</h3>
+      <p>Adding a <code>description</code> to a field gives the model additional context and typically improves accuracy by a few points on ambiguous fields. Keep descriptions short and concrete.</p>
+      <div class="code"><div class="hd"><span class="fname">schema.json</span><button class="copy">Copy</button></div>
+<pre class="on">{
+  <span class="s">"urgency"</span>: {
+    <span class="s">"enum"</span>: [<span class="s">"low"</span>, <span class="s">"medium"</span>, <span class="s">"high"</span>],
+    <span class="s">"description"</span>: <span class="s">"high = customer cannot use the product or is losing money"</span>
+  }
+}</pre></div>
+      <p>A request can contain up to 256 fields. Fields are resolved independently, so adding fields increases cost only through the extra schema tokens, not through additional generation.</p>
+    </section>
+
+    <!-- CALIBRATION -->
+    <section class="doc" id="calibration">
+      <span class="kicker">Core concepts</span>
+      <h2>Probabilities and calibration<a class="anchor" href="#calibration">#</a></h2>
+      <p>Every field in a response includes <code>p</code>, the probability that the returned value is correct. A model is <strong>calibrated</strong> when these probabilities match observed accuracy: across all answers reported at 0.80, roughly 80% should be right.</p>
+      <p>Vireo Decide is trained with RLCP (reinforcement learning for calibrated prediction), which rewards the model for accurate probabilities rather than only for correct answers. On our internal evaluation suite, its expected calibration error is 1.8%, compared with 9% to 24% for verbalised confidence from general-purpose LLMs.</p>
+      <h3>Full distributions</h3>
+      <p>Set <code>"return_distribution": true</code> to receive the probability of every option, not only the top one. This is useful for ranking, for showing alternatives to a human reviewer, or for combining decisions in your own code.</p>
+      <div class="code"><div class="hd"><span class="fname">response.json</span><button class="copy">Copy</button></div>
+<pre class="on"><span class="s">"team"</span>: {
+  <span class="s">"value"</span>: <span class="s">"billing"</span>,
+  <span class="s">"p"</span>: <span class="n">0.93</span>,
+  <span class="s">"distribution"</span>: { <span class="s">"billing"</span>: <span class="n">0.93</span>, <span class="s">"support"</span>: <span class="n">0.06</span>, <span class="s">"sales"</span>: <span class="n">0.01</span> }
+}</pre></div>
+      <div class="note"><span class="ic">NOTE</span><p>Calibration holds on data similar to what the model was trained and evaluated on. If your inputs are unusual, for example very short, heavily abbreviated or in a niche domain, measure calibration on a labelled sample before relying on it. See <a href="#evaluate">Evaluating accuracy</a>.</p></div>
+    </section>
+
+    <!-- THRESHOLDS -->
+    <section class="doc" id="thresholds">
+      <span class="kicker">Core concepts</span>
+      <h2>Confidence thresholds<a class="anchor" href="#thresholds">#</a></h2>
+      <p>The most common pattern is to set a threshold per field. Results above the threshold are acted on automatically; results below it are sent to a human or to a fallback system.</p>
+      <div class="code"><div class="hd"><span class="fname">python</span><button class="copy">Copy</button></div>
+<pre class="on">THRESHOLDS = {<span class="s">"team"</span>: <span class="n">0.90</span>, <span class="s">"urgency"</span>: <span class="n">0.80</span>}
+
+<span class="k">def</span> <span class="f">route</span>(ticket):
+    r = client.<span class="f">decide</span>(model=<span class="s">"decide-1.2"</span>, input=ticket.body, schema=Triage)
+    <span class="k">if</span> <span class="f">all</span>(r[f].p >= t <span class="k">for</span> f, t <span class="k">in</span> THRESHOLDS.<span class="f">items</span>()):
+        <span class="k">return</span> <span class="f">assign</span>(ticket, team=r.team.value, urgency=r.urgency.value)
+    <span class="k">return</span> review_queue.<span class="f">push</span>(ticket, suggestion=r)</pre></div>
+      <h3>Choosing a threshold</h3>
+      <ol>
+        <li>Label 300 to 500 representative examples.</li>
+        <li>Run them through Vireo Decide and record each field's value and probability.</li>
+        <li>For each candidate threshold, compute two numbers: the share of items that would be automated, and the accuracy of those automated items.</li>
+        <li>Pick the lowest threshold that meets your accuracy target. Revisit it monthly as you collect more review data.</li>
+      </ol>
+      <p>The Console includes a threshold explorer that draws this curve for you from any evaluation run.</p>
+    </section>
+
+    <!-- VERSIONING -->
+    <section class="doc" id="versioning">
+      <span class="kicker">Core concepts</span>
+      <h2>Determinism and versioning<a class="anchor" href="#versioning">#</a></h2>
+      <p>Given the same model version, input, schema and <code>seed</code>, Vireo Decide returns identical values and probabilities. This makes results easy to cache, test and audit.</p>
+      <p>Model identifiers come in two forms. A pinned identifier such as <code>decide-1.2-20261101</code> never changes. An alias such as <code>decide-1.2</code> points to the latest pinned release of that minor version and may be updated with bug fixes. For production, we recommend pinning.</p>
+      <table class="tbl">
+        <tr><th>Identifier</th><th>Type</th><th>Status</th></tr>
+        <tr><td><code>decide-1.2-20261101</code></td><td>Pinned</td><td>Current</td></tr>
+        <tr><td><code>decide-1.2</code></td><td>Alias</td><td>Points to 20261101</td></tr>
+        <tr><td><code>decide-1.1-20260715</code></td><td>Pinned</td><td>Supported until 31 May 2027</td></tr>
+      </table>
+      <p>Deprecated versions remain available for at least six months after the deprecation notice, which is sent by email and listed in the <a href="#changelog">changelog</a>.</p>
+    </section>
+
+    <!-- API DECIDE -->
+    <section class="doc" id="api-decide">
+      <span class="kicker">API reference</span>
+      <h2>Create a decision<a class="anchor" href="#api-decide">#</a></h2>
+      <div class="ep"><span class="verb">POST</span><span class="base">https://api.usevireo.dev</span><span>/v1/decide</span></div>
+      <p>Resolves every field in the schema for a single input and returns the values with their probabilities.</p>
+      <h3>Request body</h3>
+      <table class="tbl">
+        <tr><th>Parameter</th><th>Description</th></tr>
+        <tr><td><code>model</code><span class="req">required</span><span class="typ">string</span></td><td>Model identifier, for example <code>decide-1.2</code>.</td></tr>
+        <tr><td><code>input</code><span class="req">required</span><span class="typ">string | object</span></td><td>The text to decide on, or an object whose string values are concatenated with their keys as headings. Maximum 64,000 tokens.</td></tr>
+        <tr><td><code>schema</code><span class="req">required</span><span class="typ">object</span></td><td>A map of field names to JSON Schema definitions. Up to 256 fields.</td></tr>
+        <tr><td><code>instructions</code><span class="typ">string</span></td><td>Optional guidance applied to all fields, such as company policy or definitions. Maximum 4,000 tokens.</td></tr>
+        <tr><td><code>return_distribution</code><span class="typ">boolean</span></td><td>Return the probability of every option. Defaults to <code>false</code>.</td></tr>
+        <tr><td><code>seed</code><span class="typ">integer</span></td><td>Seed for reproducible results. Defaults to <code>0</code>.</td></tr>
+        <tr><td><code>metadata</code><span class="typ">object</span></td><td>Up to 16 key-value pairs stored with the request log, useful for tracing. Not used by the model.</td></tr>
+      </table>
+      <h3>Response</h3>
+      <div class="code"><div class="hd"><span class="fname">200 OK</span><button class="copy">Copy</button></div>
+<pre class="on">{
+  <span class="s">"id"</span>: <span class="s">"dec_01JD8Q4Z7M2N5P"</span>,
+  <span class="s">"object"</span>: <span class="s">"decision"</span>,
+  <span class="s">"model"</span>: <span class="s">"decide-1.2-20261101"</span>,
+  <span class="s">"created"</span>: <span class="n">1795619234</span>,
+  <span class="s">"fields"</span>: {
+    <span class="s">"is_refund_request"</span>: { <span class="s">"value"</span>: <span class="k">true</span>,      <span class="s">"p"</span>: <span class="n">0.97</span> },
+    <span class="s">"urgency"</span>:           { <span class="s">"value"</span>: <span class="s">"high"</span>,    <span class="s">"p"</span>: <span class="n">0.81</span> },
+    <span class="s">"team"</span>:              { <span class="s">"value"</span>: <span class="s">"billing"</span>, <span class="s">"p"</span>: <span class="n">0.93</span> }
+  },
+  <span class="s">"usage"</span>: { <span class="s">"input_tokens"</span>: <span class="n">2047</span>, <span class="s">"schema_tokens"</span>: <span class="n">38</span> },
+  <span class="s">"latency_ms"</span>: <span class="n">108</span>
+}</pre></div>
+    </section>
+
+    <section class="doc" id="api-batches">
+      <span class="kicker">API reference</span>
+      <h2>Create a batch<a class="anchor" href="#api-batches">#</a></h2>
+      <div class="ep"><span class="verb">POST</span><span class="base">https://api.usevireo.dev</span><span>/v1/batches</span></div>
+      <p>Submits up to 100,000 inputs for asynchronous processing at 50% of the standard price. Batches complete within 24 hours and usually within 30 minutes.</p>
+      <table class="tbl">
+        <tr><th>Parameter</th><th>Description</th></tr>
+        <tr><td><code>model</code><span class="req">required</span><span class="typ">string</span></td><td>Model identifier.</td></tr>
+        <tr><td><code>schema</code><span class="req">required</span><span class="typ">object</span></td><td>Shared schema applied to every item.</td></tr>
+        <tr><td><code>items</code><span class="req">required</span><span class="typ">array</span></td><td>Objects with a unique <code>custom_id</code> and an <code>input</code>. Alternatively pass <code>input_file_id</code> for a JSONL upload.</td></tr>
+        <tr><td><code>webhook_url</code><span class="typ">string</span></td><td>HTTPS endpoint that receives a signed <code>batch.completed</code> event.</td></tr>
+      </table>
+      <div class="code"><div class="hd"><span class="fname">python</span><button class="copy">Copy</button></div>
+<pre class="on">batch = client.batches.<span class="f">create</span>(
+    model=<span class="s">"decide-1.2"</span>,
+    schema=Triage,
+    items=[{<span class="s">"custom_id"</span>: t.id, <span class="s">"input"</span>: t.body} <span class="k">for</span> t <span class="k">in</span> tickets],
+    webhook_url=<span class="s">"https://example.com/hooks/vireo"</span>,
+)
+<span class="f">print</span>(batch.id, batch.status)   <span class="c"># bat_01JD8R... queued</span></pre></div>
+    </section>
+
+    <section class="doc" id="api-batch-get">
+      <span class="kicker">API reference</span>
+      <h2>Retrieve a batch<a class="anchor" href="#api-batch-get">#</a></h2>
+      <div class="ep"><span class="verb get">GET</span><span class="base">https://api.usevireo.dev</span><span>/v1/batches/{batch_id}</span></div>
+      <p>Returns the status of a batch. When <code>status</code> is <code>completed</code>, the <code>output_file_id</code> can be downloaded as JSONL, one decision per line in the original order.</p>
+      <table class="tbl">
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td><code>queued</code></td><td>Accepted and waiting for capacity.</td></tr>
+        <tr><td><code>running</code></td><td>Items are being processed. <code>progress</code> reports completed and total counts.</td></tr>
+        <tr><td><code>completed</code></td><td>All items finished. Failed items are listed in <code>error_file_id</code>.</td></tr>
+        <tr><td><code>cancelled</code></td><td>Cancelled by the user. Completed items are still billed and returned.</td></tr>
+      </table>
+    </section>
+
+    <section class="doc" id="api-models">
+      <span class="kicker">API reference</span>
+      <h2>List models<a class="anchor" href="#api-models">#</a></h2>
+      <div class="ep"><span class="verb get">GET</span><span class="base">https://api.usevireo.dev</span><span>/v1/models</span></div>
+      <p>Returns the models available to your organisation, with their context length, pricing and deprecation date if one has been announced.</p>
+      <div class="code"><div class="hd"><span class="fname">200 OK</span><button class="copy">Copy</button></div>
+<pre class="on">{
+  <span class="s">"data"</span>: [
+    { <span class="s">"id"</span>: <span class="s">"decide-1.2-20261101"</span>, <span class="s">"context_tokens"</span>: <span class="n">64000</span>, <span class="s">"input_price_per_m"</span>: <span class="n">0.038</span>, <span class="s">"deprecated_at"</span>: <span class="k">null</span> },
+    { <span class="s">"id"</span>: <span class="s">"decide-1.1-20260715"</span>, <span class="s">"context_tokens"</span>: <span class="n">32000</span>, <span class="s">"input_price_per_m"</span>: <span class="n">0.045</span>, <span class="s">"deprecated_at"</span>: <span class="s">"2026-11-30"</span> }
+  ]
+}</pre></div>
+    </section>
+
+    <section class="doc" id="errors">
+      <span class="kicker">API reference</span>
+      <h2>Errors<a class="anchor" href="#errors">#</a></h2>
+      <p>Errors use conventional HTTP status codes and return a JSON body with a machine-readable <code>type</code>, a human-readable <code>message</code> and, where relevant, the <code>param</code> that caused the problem.</p>
+      <div class="code"><div class="hd"><span class="fname">400 Bad Request</span><button class="copy">Copy</button></div>
+<pre class="on">{
+  <span class="s">"error"</span>: {
+    <span class="s">"type"</span>: <span class="s">"invalid_schema"</span>,
+    <span class="s">"message"</span>: <span class="s">"Field 'priority' uses type 'string' without enum or span."</span>,
+    <span class="s">"param"</span>: <span class="s">"schema.priority"</span>,
+    <span class="s">"request_id"</span>: <span class="s">"req_7Hk2Lq9"</span>
+  }
+}</pre></div>
+      <table class="tbl">
+        <tr><th>Status</th><th>Type</th><th>What to do</th></tr>
+        <tr><td><code>400</code></td><td><code>invalid_request</code>, <code>invalid_schema</code></td><td>Fix the request. Do not retry unchanged.</td></tr>
+        <tr><td><code>401</code></td><td><code>authentication_error</code></td><td>Check that the key is present, valid and not revoked.</td></tr>
+        <tr><td><code>403</code></td><td><code>permission_denied</code></td><td>The key's scope does not allow this endpoint or model.</td></tr>
+        <tr><td><code>413</code></td><td><code>input_too_large</code></td><td>Shorten the input or split it into several requests.</td></tr>
+        <tr><td><code>429</code></td><td><code>rate_limited</code></td><td>Retry after the number of seconds in the <code>Retry-After</code> header.</td></tr>
+        <tr><td><code>500</code>, <code>503</code></td><td><code>server_error</code>, <code>overloaded</code></td><td>Retry with exponential backoff. The SDKs do this automatically, up to three times.</td></tr>
+      </table>
+      <p>Include the <code>request_id</code> when contacting support. It lets us find the request in our logs even when zero data retention is enabled.</p>
+    </section>
+
+    <section class="doc" id="limits">
+      <span class="kicker">API reference</span>
+      <h2>Rate limits<a class="anchor" href="#limits">#</a></h2>
+      <p>Limits are applied per organisation and reported on every response through the <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code> headers.</p>
+      <table class="tbl">
+        <tr><th>Plan</th><th>Requests per second</th><th>Input tokens per minute</th><th>Batch queue</th></tr>
+        <tr><td>Developer</td><td>20</td><td>2M</td><td>10,000 items</td></tr>
+        <tr><td>Production</td><td>2,000</td><td>400M</td><td>5M items</td></tr>
+        <tr><td>Enterprise</td><td>Custom</td><td>Custom</td><td>Custom</td></tr>
+      </table>
+      <p>If you expect a sudden increase in traffic, such as a launch or a backfill, contact us at least two business days in advance and we will raise your limits temporarily.</p>
+    </section>
+
+    <!-- GUIDES -->
+    <section class="doc" id="migrate">
+      <span class="kicker">Guides</span>
+      <h2>Migrating from an LLM<a class="anchor" href="#migrate">#</a></h2>
+      <p>Most teams arrive with a working prompt that asks a general-purpose model to return JSON. Moving that workload to Vireo Decide usually takes a few days and follows the same steps.</p>
+      <ol class="steps">
+        <li><b>Turn the output format into a schema</b>Every key your prompt asks for becomes a field. Free-text fields with a small set of realistic values should become enums. Fields that genuinely need generated text, such as a reply draft, should stay with the LLM.</li>
+        <li><b>Move instructions into descriptions</b>Definitions that apply to a single field go into that field's <code>description</code>. Policies that apply to every field go into <code>instructions</code>.</li>
+        <li><b>Run both systems in shadow mode</b>Send production traffic to both for one to two weeks, keep using the LLM's output, and log both results.</li>
+        <li><b>Compare against labels, not against the LLM</b>Agreement with the old system is a poor metric if the old system was wrong. Label a sample of disagreements and measure both models against those labels.</li>
+        <li><b>Set thresholds and switch over</b>Choose thresholds as described in <a href="#thresholds">Confidence thresholds</a>, then route traffic to Vireo Decide. Keep the LLM as a fallback for low-confidence items if that suits your workflow.</li>
+      </ol>
+    </section>
+
+    <section class="doc" id="evaluate">
+      <span class="kicker">Guides</span>
+      <h2>Evaluating accuracy<a class="anchor" href="#evaluate">#</a></h2>
+      <p>Before going live, measure performance on your own data. Public benchmarks rarely reflect the details of a specific workflow.</p>
+      <ul>
+        <li><strong>Sample size:</strong> 300 labelled examples per field is enough to estimate accuracy within about ±3 points. Use more for rare classes.</li>
+        <li><strong>Representative data:</strong> draw examples from recent production traffic rather than hand-picking them.</li>
+        <li><strong>Per-field metrics:</strong> report accuracy, calibration error and automation rate at your chosen threshold for each field separately.</li>
+      </ul>
+      <p>Upload a labelled CSV or JSONL file in the Console under <em>Evaluations</em> and the report, including a reliability diagram and threshold curve, is generated automatically.</p>
+    </section>
+
+    <section class="doc" id="checklist">
+      <span class="kicker">Guides</span>
+      <h2>Production checklist<a class="anchor" href="#checklist">#</a></h2>
+      <p>Click items to mark them as done. Your progress is saved in this browser.</p>
+      <ul class="check" id="checkList">
+        <li>Pin a model version instead of using an alias.</li>
+        <li>Store the API key in a secrets manager, never in source code.</li>
+        <li>Use a separate scoped key for each service.</li>
+        <li>Handle <code>429</code> and <code>5xx</code> responses with backoff (built into the SDKs).</li>
+        <li>Log <code>request_id</code> and probabilities for every decision.</li>
+        <li>Choose thresholds from a labelled evaluation, not intuition.</li>
+        <li>Route low-confidence items to a review queue or fallback.</li>
+                <li>Set up a usage alert in the Console.</li>
+        <li>Enable zero data retention if your data is sensitive.</li>
+      </ul>
+    </section>
+
+    <!-- RESOURCES -->
+    <section class="doc" id="sdks">
+      <span class="kicker">Resources</span>
+      <h2>SDKs and libraries<a class="anchor" href="#sdks">#</a></h2>
+      <table class="tbl">
+        <tr><th>Language</th><th>Package</th><th>Install</th></tr>
+        <tr><td>Python</td><td><code>vireo</code></td><td><code>pip install vireo</code></td></tr>
+        <tr><td>TypeScript / Node.js</td><td><code>@vireo/sdk</code></td><td><code>npm install @vireo/sdk</code></td></tr>
+        <tr><td>Go</td><td><code>github.com/vireo-ai/vireo-go</code></td><td><code>go get github.com/vireo-ai/vireo-go</code></td></tr>
+      </table>
+      <p>All official SDKs handle authentication, retries, timeouts and pagination, and convert native schema types (Pydantic, Zod, Go structs) to JSON Schema. Community libraries for Ruby, Java and Rust are listed on our GitHub organisation.</p>
+    </section>
+
+    <section class="doc" id="security">
+      <span class="kicker">Resources</span>
+      <h2>Data and security<a class="anchor" href="#security">#</a></h2>
+      <ul>
+        <li><strong>Today: runs in your browser.</strong> The playground decides on your device. Nothing you type is sent to a server, and share links keep their data after the <code>#</code>, which browsers never send.</li>
+        <li><strong>Today: open source.</strong> The engine is public on GitHub under MIT, with tests on every change.</li>
+        <li><strong>Today: private reports.</strong> Report security problems privately through the repository's Security tab.</li>
+        <li><strong>Planned for the hosted API.</strong> No training on customer data, encryption in transit and at rest, and a clear retention policy. These will be documented here, with dates, when the API ships. No compliance certification is claimed today.</li>
+      </ul>
+      <p>To report a security issue, email security@usevireo.dev. We respond within one business day.</p>
+    </section>
+
+    <section class="doc" id="changelog">
+      <span class="kicker">Resources</span>
+      <h2>Changelog<a class="anchor" href="#changelog">#</a></h2>
+      <p>Every release is listed with its date on the <a href="changelog.html">changelog page</a>, with a link to try it. The most recent entries:</p>
+      <div class="cl"><span class="d">1 Dec 2026</span><b>Whole-word matching</b><p>Short keywords can be made to match whole words only, so "how" no longer matches inside "show".</p></div>
+      <div class="cl"><span class="d">1 Dec 2026</span><b>CSV import</b><p>Drop a CSV file on the playground and every message is decided in batch mode. The message, text or body column is found automatically.</p></div>
+      <div class="cl"><span class="d">1 Dec 2026</span><b>Per-field thresholds and negation handling</b><p>Each field can have its own threshold. Keywords preceded by "not", "no", "never" and similar words no longer count as evidence.</p></div>
+      <div class="cl"><span class="d">27 Nov 2026</span><b>Batch mode</b><p>The playground takes up to 200 messages at once, shows which are fully auto and which need review, and exports the batch as CSV or JSON.</p></div>
+      <div class="cl"><span class="d">27 Nov 2026</span><b>Share a decision by link</b><p>"Copy share link" reopens the same template, message, threshold and result. "Copy JSON" copies the output.</p></div>
+      <div class="cl"><span class="d">27 Nov 2026</span><b>Playground on the homepage, Playground v1</b><p>Try Vireo in the "Try It Here" section. The full playground adds custom fields and three templates.</p></div>
+      <div class="cl"><span class="d">26 Nov 2026</span><b>Website, docs and $VIREO launch</b><p>usevireo.dev and this documentation went live. $VIREO launched on Pons (Robinhood Chain).</p></div>
+    </section>
+
+    <div class="pager"><a href="#intro"><span>Back to top</span><b>Introduction</b></a><a href="index.html"><span>Leave docs</span><b>Vireo home</b></a></div>
+    <div class="feedback"><span id="fbq">Was this page helpful?</span><button data-fb>Yes</button><button data-fb>No</button></div>
+  </main>
+
+  <aside class="toc">
+    <h6>On this page</h6>
+    <div id="tocLinks"></div>
+    <div class="help"><b style="font-weight:500">Need help?</b><br>Email support@usevireo.dev or reach us on <a href="https://x.com/usevireo" target="_blank" rel="noopener">X</a>.
+      <a class="xfollow" href="https://x.com/usevireo" target="_blank" rel="noopener"><svg class="mark"><use href="#xlogo"/></svg>Follow @usevireo for updates</a></div>
+  </aside>
+</div>
+
+<footer class="dfoot">
+  <div><span>© 2026 Vireo</span><a href="changelog.html">Changelog</a><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a></div>
+  <div><a href="https://x.com/usevireo" target="_blank" rel="noopener"><svg class="mark" style="width:12px;height:12px"><use href="#xlogo"/></svg>X / Twitter</a></div>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const sections=$$('section.doc');
+
+/* read time */
+$('#readtime').textContent=Math.round($('#main').innerText.split(/\s+/).length/220)+' min read';
+
+/* code tabs + copy */
+$$('.code').forEach(box=>{
+  box.querySelectorAll('button.t').forEach(b=>b.onclick=()=>{
+    const l=b.dataset.l;
+    $$('.code').forEach(other=>{ if(!other.querySelector(`button.t[data-l="${l}"]`))return;
+      other.querySelectorAll('button.t').forEach(x=>x.classList.toggle('on',x.dataset.l===l));
+      other.querySelectorAll('pre').forEach(p=>p.classList.toggle('on',p.dataset.l===l)); });
+    localStorage.setItem('vireo_lang',l);
+  });
+  box.querySelector('.copy').onclick=async e=>{
+    const pre=box.querySelector('pre.on')||box.querySelector('pre');
+    try{await navigator.clipboard.writeText(pre.innerText)}catch{}
+    e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1600);
+  };
+});
+const savedLang=localStorage.getItem('vireo_lang');
+if(savedLang) document.querySelector(`button.t[data-l="${savedLang}"]`)?.click();
+
+/* toc for current section + scroll spy */
+function buildToc(sec){
+  const hs=[sec.querySelector('h2'),...sec.querySelectorAll('h3')];
+  $('#tocLinks').innerHTML=hs.map((h,i)=>{if(!h.id&&i)h.id=sec.id+'-'+h.textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');return `<a href="#${i?h.id:sec.id}" class="${i?'':'on'}" style="${i?'padding-left:20px':''}">${h.childNodes[0].textContent}</a>`}).join('');
+}
+let current=null;
+function spy(){
+  let cur=sections[0];
+  for(const s of sections){ if(s.getBoundingClientRect().top<140) cur=s; }
+  if(cur===current)return; current=cur;
+  $$('#sideLinks a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id));
+  $('#crumb').textContent=cur.querySelector('h2').childNodes[0].textContent;
+  buildToc(cur);
+}
+addEventListener('scroll',spy,{passive:true});spy();
+
+/* sidebar search */
+$('#q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();let any=false;
+  $$('#sideLinks a').forEach(a=>{
+    const sec=document.querySelector(a.getAttribute('href'));
+    const hit=!q||a.textContent.toLowerCase().includes(q)||sec.innerText.toLowerCase().includes(q);
+    a.style.display=hit?'':'none';any=any||hit;
+  });
+  $$('#sideLinks h6').forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&n.tagName==='A'){if(n.style.display!=='none')vis=true;n=n.nextElementSibling}h.style.display=vis?'':'none'});
+  $('#noresult').style.display=any?'none':'block';
+});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=$$('#sideLinks a').find(a=>a.style.display!=='none');if(first)location.hash=first.getAttribute('href')}});
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
+
+/* mobile sidebar */
+$('#burger').onclick=()=>$('#side').classList.toggle('open');
+$$('#sideLinks a').forEach(a=>a.addEventListener('click',()=>$('#side').classList.remove('open')));
+
+/* checklist */
+const saved=JSON.parse(localStorage.getItem('vireo_check')||'[]');
+$$('#checkList li').forEach((li,i)=>{li.style.cursor='pointer';if(saved.includes(i))li.classList.add('done');
+  li.onclick=()=>{li.classList.toggle('done');localStorage.setItem('vireo_check',JSON.stringify($$('#checkList li').map((l,j)=>l.classList.contains('done')?j:-1).filter(j=>j>=0)))}});
+
+/* feedback */
+$$('[data-fb]').forEach(b=>b.onclick=()=>{$('#fbq').textContent='Thanks for the feedback.';$$('[data-fb]').forEach(x=>x.remove())});
+</script>
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
