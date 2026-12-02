@@ -69,6 +69,13 @@
   <section class="day" id="2026-12-02">
     <time datetime="2026-12-02"><b>2 Dec 2026</b>Wednesday</time>
     <div class="entries">
+      <article class="e" id="api-v0"><div class="bar"><span>api</span><span class="t">shipped</span></div><div class="bd">
+        <h2>API v0, free and public</h2>
+        <ul><li>Call Vireo from your own code: <code>POST https://www.usevireo.dev/api/decide</code> with a message and a template or your own fields.</li>
+          <li>Batch up to 200 messages, per-field thresholds, negation and whole words, the same as the playground. <code>GET /api/templates</code> lists the templates.</li>
+          <li>No key, open CORS, nothing stored or logged. It runs the open-source rule-based engine, not the trained model.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/usevireo.dev/commit/900d2f8ccc2663f2814253767836cd7a60c37a17" target="_blank" rel="noopener">Commit <code>900d2f8</code></a></p>
+        <a class="go" href="docs.html#api-v0">Read the API docs →</a></div></article>
       <article class="e" id="lead-qualification"><div class="bar"><span>templates</span><span class="t">shipped</span></div><div class="bd">
         <h2>Lead qualification template</h2>
         <ul><li>A fourth template for inbound sales messages: intent, company size, timeline and whether they want a demo.</li>

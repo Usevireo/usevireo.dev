@@ -572,7 +572,7 @@
         </ul>
       </div>
       <div class="pane rv">
-        <div class="tabs" id="codeTabs"><button class="on" data-t="node">Node</button><button data-t="web">Browser</button><button data-t="cli">CLI</button></div>
+        <div class="tabs" id="codeTabs"><button class="on" data-t="node">Node</button><button data-t="web">Browser</button><button data-t="cli">CLI</button><button data-t="api">API</button></div>
 <pre id="codeBox"></pre>
         <div class="tabs resp"><button class="on">Response · 200</button></div>
 <pre style="min-height:0"><span class="c">// route(result, 0.8)</span>
@@ -631,7 +631,7 @@
       <div class="plan feat-plan"><span class="label">Playground</span><h4>Try it in your browser</h4><div class="amt">$0</div><div class="sub">No account needed</div>
         <ul><li>Single and batch mode, up to 200 messages</li><li>CSV import and export</li><li>Per-field thresholds and share links</li></ul><a href="#playground">Open the playground</a></div>
       <div class="plan"><span class="label">Open source</span><h4>Run it yourself</h4><div class="amt">MIT</div><div class="sub">Zero dependencies</div>
-        <ul><li>Node 18+ and browsers</li><li>Command line for files and CSV</li><li>50 tests, CI on every push</li></ul><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">View on GitHub</a></div>
+        <ul><li>Free API: POST /api/decide</li><li>Command line for files and CSV</li><li>50 tests, CI on every push</li></ul><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">View on GitHub</a></div>
       <div class="plan"><span class="label">Trained model</span><h4>Coming next</h4><div class="amt">Soon</div><div class="sub">Same schema and thresholds</div>
         <ul><li>Announced on X first</li><li>Every step dated on the changelog</li><li>No pricing until it ships</li></ul><a href="https://x.com/usevireo" target="_blank" rel="noopener">Follow for updates</a></div>
     </div>
@@ -847,7 +847,11 @@ cli:`git clone https://github.com/Usevireo/vireo-playground
 cd vireo-playground && npm test
 
 node examples/batch.js examples/tickets.csv --threshold <span class="n">0.8</span> --field urgency=<span class="n">0.5</span>
-node examples/batch.js examples/messages.txt --csv > decisions.csv`};
+node examples/batch.js examples/messages.txt --csv > decisions.csv`,
+api:`<span class="c"># free, no key, nothing stored</span>
+curl https://www.usevireo.dev/api/decide \\
+  -H <span class="s">"Content-Type: application/json"</span> \\
+  -d <span class="s">'{"input": "Can we book a demo this week?", "template": "leads"}'</span>`};
 const setCode=k=>{$('#codeBox').innerHTML=code[k];$$('#codeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))};
 setCode('node');$$('#codeTabs button').forEach(b=>b.onclick=()=>setCode(b.dataset.t));
 
@@ -860,7 +864,7 @@ setCode('node');$$('#codeTabs button').forEach(b=>b.onclick=()=>setCode(b.datase
 /* faq */
 const faq=[['What is Vireo?','Vireo builds decision models: you describe the fields you need, and every field comes back with a typed value, a confidence score and the reason behind it. A threshold decides whether software acts on it or a person checks it.'],
 ['What can I use today?','The playground on this page and the open-source engine on GitHub. Both are free. They run a transparent, rule-based engine that shows how Vireo behaves, not the trained model.'],
-['Is there a trained model or a hosted API?','Not yet. The trained model is the next step, with the same schema, output and thresholds. It will be announced on X and dated on the changelog when it ships. Until then there is no API key to buy.'],
+['Is there an API?','Yes: API v0 is free and public at POST /api/decide, with no key. It runs the same open-source engine as the playground and stores nothing. The trained model is the next step, with the same schema and output, and it will be dated on the changelog when it ships.'],
 ['How is this different from asking an LLM for JSON?','You get a typed value and a confidence score for every field, plus the words that produced it. That lets you automate the sure answers and send the rest to review, instead of trusting every answer equally.'],
 ['Can it be wrong?','Yes. It matches keywords, so it can miss context or sarcasm. That is what the confidence score and the review route are for.'],
 ['Does anything I type leave my browser?','No. The playground decides on your device. Share links keep their data after the # in the address, which browsers never send to a server.'],
