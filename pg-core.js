@@ -98,6 +98,33 @@
         ] },
       ],
     },
+    leads: {
+      name: 'Lead qualification',
+      examples: [
+        'We are a fintech with SSO and an annual contract in mind. Can we book a demo this week?',
+        'Just a student looking around, how does the free plan work?',
+        'Our team wants to switch from our current tool next quarter, what does pricing look like?',
+      ],
+      fields: [
+        { name: 'intent', type: 'enum', options: [
+          { v: 'buying', k: 'book a demo, demo, pricing, contract, quote, switch from, purchase, buy, annual, trial for our' },
+          { v: 'exploring', k: 'looking around, curious, student, free plan, just checking, how does, wondering' },
+        ] },
+        { name: 'company_size', type: 'enum', options: [
+          { v: 'enterprise', k: 'enterprise, sso, procurement, security review, annual contract, compliance, hundreds of' },
+          { v: 'team', k: 'our team, team of, startup, small business, small team, agency' },
+          { v: 'individual', k: 'student, personal, hobby, just me, freelancer, side project' },
+        ] },
+        { name: 'timeline', type: 'enum', options: [
+          { v: 'now', k: 'this week, asap, today, urgent, right away, immediately' },
+          { v: 'this_quarter', k: 'next quarter, this month, next month, soon, before the end' },
+          { v: 'no_rush', k: 'looking around, someday, later, no rush, just checking, eventually' },
+        ] },
+        { name: 'wants_demo', type: 'boolean', options: [
+          { v: 'true', k: 'demo, call, walkthrough, meeting, talk to sales' },
+        ] },
+      ],
+    },
   };
 
   const round2 = (x) => +x.toFixed(2);

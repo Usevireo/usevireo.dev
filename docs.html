@@ -223,7 +223,7 @@
     <div class="crumbs"><a href="index.html">Vireo</a> / Docs / <span id="crumb">Introduction</span></div>
     <h1>Vireo Decide documentation</h1>
     <p class="lede">Everything you need to call Vireo Decide from your application: how the model works, how to authenticate, the full API reference, and practical guides for taking it to production.</p>
-    <div class="meta"><span>Last updated 1 Dec 2026</span><span>·</span><span>API design preview</span><span>·</span><span id="readtime"></span></div>
+    <div class="meta"><span>Last updated 2 Dec 2026</span><span>·</span><span>API design preview</span><span>·</span><span id="readtime"></span></div>
     <div class="note warn"><span class="ic">PREVIEW</span><p><strong>The hosted API described on this page is planned and not available yet.</strong> There are no API keys, plans or SDKs to use today, and the numbers in these docs are design targets, not measurements. What runs today is the free <a href="index.html#playground">playground</a> and the open-source engine on <a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a>, which use the same schema, output and threshold ideas. Every release is dated on the <a href="changelog.html">changelog</a>.</p></div>
 
     <!-- INTRODUCTION -->
@@ -609,6 +609,7 @@ console.<span class="f">log</span>(result.team.value, result.team.p); <span clas
       <span class="kicker">Resources</span>
       <h2>Changelog<a class="anchor" href="#changelog">#</a></h2>
       <p>Every release is listed with its date on the <a href="changelog.html">changelog page</a>, with a link to try it. The most recent entries:</p>
+      <div class="cl"><span class="d">2 Dec 2026</span><b>Lead qualification template</b><p>A fourth template for inbound sales messages: intent, company size, timeline and whether they want a demo.</p></div>
       <div class="cl"><span class="d">1 Dec 2026</span><b>Whole-word matching</b><p>Short keywords can be made to match whole words only, so "how" no longer matches inside "show".</p></div>
       <div class="cl"><span class="d">1 Dec 2026</span><b>CSV import</b><p>Drop a CSV file on the playground and every message is decided in batch mode. The message, text or body column is found automatically.</p></div>
       <div class="cl"><span class="d">1 Dec 2026</span><b>Per-field thresholds and negation handling</b><p>Each field can have its own threshold. Keywords preceded by "not", "no", "never" and similar words no longer count as evidence.</p></div>
