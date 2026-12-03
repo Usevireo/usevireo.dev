@@ -66,6 +66,10 @@ function welcome(names) {
   return `Welcome, ${who}! 👋\n\nThis is the Vireo community. Vireo builds decision models: typed answers with a confidence score. This chat is guarded by our own scam check.\n\n• Admins never DM you first.\n• Never share your seed phrase.\n• The only official contract is ${CA}\n\n/check a message · /ca contract · /links`;
 }
 
+/* Join check: new members are muted until they tap the right picture. */
+const VERIFY_CHOICES = ['🐦', '🐟', '🐸', '🐢'];
+const verifyPrompt = (name) => `Welcome, ${name}! 👋\n\nTo keep bots out, please tap the bird 🐦 below. You can chat once you have.`;
+
 const HELP = `I am the Vireo guard. In a group I warn about likely scams and spam. Here you can:\n\n/check <message> check any message (or reply /check to one)\n/ca official $VIREO contract\n/links website, docs, GitHub\n\nIn a private chat, just send or forward me a message and I will check it.`;
 
 /* Parse "/cmd@bot args" into { cmd, args }. */
@@ -74,4 +78,4 @@ function parseCommand(text) {
   return m ? { cmd: m[1].toLowerCase(), args: (m[2] || '').trim() } : null;
 }
 
-module.exports = { CA, THRESHOLD, check, groupWarning, checkReply, welcome, parseCommand, LINKS, CA_TEXT, HELP, wordsOf };
+module.exports = { CA, THRESHOLD, check, groupWarning, checkReply, welcome, parseCommand, LINKS, CA_TEXT, HELP, wordsOf, VERIFY_CHOICES, verifyPrompt };

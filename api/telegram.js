@@ -4,7 +4,8 @@
  * In a group it checks every message with the Vireo engine (moderation
  * template, strict thresholds, whole words) and warns about likely scams and
  * spam, or deletes them when GUARD_MODE=delete and the bot is an admin.
- * It welcomes new members with the official contract and answers /check,
+ * New members are muted until they tap the right button (needs the bot's
+ * "Ban users" admin right), then welcomed with the official contract. It answers /check,
  * /ca, /links and /help. In a private chat, any message is checked.
  * Message text is never stored or logged.
  *
@@ -46,13 +47,47 @@ async function tg(method, body) {
   return data.result;
 }
 
-const say = (chat, text, replyTo) => tg('sendMessage', {
+const say = (chat, text, replyTo, extra) => tg('sendMessage', {
   chat_id: chat, text, disable_web_page_preview: true,
   ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}),
+  ...(extra || {}),
 });
+
+/* Join check. Each button carries a signature that says whether it is the
+ * right one, so nothing needs to be stored and the answer cannot be forged. */
+const sig = (chat, uid, idx, ok) => crypto.createHmac('sha256', 'vireo-verify:' + SECRET())
+  .update(`${chat}:${uid}:${idx}:${ok ? 1 : 0}`).digest('hex').slice(0, 16);
+const MUTED = { can_send_messages: false, can_send_audios: false, can_send_documents: false, can_send_photos: false,
+  can_send_videos: false, can_send_video_notes: false, can_send_voice_notes: false, can_send_polls: false,
+  can_send_other_messages: false, can_add_web_page_previews: false };
+const OPEN = Object.fromEntries(Object.keys(MUTED).map((k) => [k, true]));
+const cleanName = (u) => String((u && u.first_name) || 'friend').slice(0, 40);
+
+function verifyKeyboard(chat, uid) {
+  const order = g.VERIFY_CHOICES.map((e, i) => i).sort(() => Math.random() - 0.5);
+  return { inline_keyboard: [order.map((i) => ({ text: g.VERIFY_CHOICES[i], callback_data: `v:${uid}:${i}:${sig(chat, uid, i, i === 0)}` }))] };
+}
+
+async function handleVerify(q, api) {
+  const [kind, uid, idx, s] = String(q.data || '').split(':');
+  if (kind !== 'v' || !q.message) return 'ignored';
+  const chat = q.message.chat.id;
+  const answer = (text) => api.tg('answerCallbackQuery', { callback_query_id: q.id, text }).catch(() => {});
+  if (String(q.from.id) !== uid) { await answer('This button is for the new member.'); return 'verify-other'; }
+  if (s !== sig(chat, uid, idx, true)) { await answer('Not quite. Tap the bird 🐦.'); return 'verify-wrong'; }
+  // give back the group's normal permissions
+  const info = await api.tg('getChat', { chat_id: chat }).catch(() => null);
+  const perms = (info && info.permissions) || OPEN;
+  await api.tg('restrictChatMember', { chat_id: chat, user_id: Number(uid), permissions: perms, use_independent_chat_permissions: true });
+  await answer('Thanks, you are verified!');
+  await api.tg('deleteMessage', { chat_id: chat, message_id: q.message.message_id }).catch(() => {});
+  await api.say(chat, g.welcome([cleanName(q.from)]));
+  return 'verified';
+}
 
 /* Everything the bot does for one update. `api` is injectable for tests. */
 async function handleUpdate(update, api = { say, tg, mode: MODE }) {
+  if (update && update.callback_query) return handleVerify(update.callback_query, api);
   const m = update && update.message;
   if (!m || !m.chat || (m.from && m.from.is_bot)) return 'ignored';
   const chat = m.chat.id;
@@ -61,7 +96,16 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
   if (Array.isArray(m.new_chat_members) && m.new_chat_members.length) {
     const people = m.new_chat_members.filter((u) => !u.is_bot);
     if (!people.length) { await api.say(chat, g.HELP); return 'intro'; }
-    await api.say(chat, g.welcome(people.map((u) => u.first_name || 'friend').slice(0, 5)));
+    let asked = 0;
+    for (const u of people.slice(0, 5)) {
+      // mute until they pass the check; without the right to restrict, just welcome
+      const muted = await api.tg('restrictChatMember', { chat_id: chat, user_id: u.id, permissions: MUTED, use_independent_chat_permissions: true }).then(() => true, () => false);
+      if (!muted) continue;
+      await api.say(chat, g.verifyPrompt(cleanName(u)), undefined, { reply_markup: verifyKeyboard(chat, u.id) });
+      asked++;
+    }
+    if (asked) return 'verify';
+    await api.say(chat, g.welcome(people.map(cleanName).slice(0, 5)));
     return 'welcome';
   }
 
@@ -111,7 +155,7 @@ const WEBHOOK_URL = () => process.env.TELEGRAM_WEBHOOK_URL || 'https://www.usevi
 
 async function setup(res) {
   const url = WEBHOOK_URL();
-  await tg('setWebhook', { url, secret_token: SECRET(), allowed_updates: ['message'] });
+  await tg('setWebhook', { url, secret_token: SECRET(), allowed_updates: ['message', 'callback_query'] });
   await tg('setMyCommands', { commands: [
     { command: 'check', description: 'Check a message for scam patterns' },
     { command: 'ca', description: 'Official $VIREO contract' },
