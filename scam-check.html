@@ -142,7 +142,7 @@
   function verdict(d) {
     var scam = d.scam_risk || {}, spam = d.spam || {};
     if (scam.value === 'high' && scam.route === 'auto') return ['scam', 'likely scam', 'This looks like a scam.', 'It uses phrases scammers use to take wallets. Do not reply, do not click links in it, and never share your seed phrase or private key.', words(scam.why)];
-    if (scam.value === 'high') return ['unsure', 'be careful', 'This might be a scam.', 'It contains a phrase often used in scams, but not enough for a sure call. Treat it with suspicion and check with the project on its official channels.', words(scam.why)];
+    if (scam.value === 'high' && words(scam.why).length) return ['unsure', 'be careful', 'This might be a scam.', 'It contains a phrase often used in scams, but not enough for a sure call. Treat it with suspicion and check with the project on its official channels.', words(scam.why)];
     if (spam.value === true && spam.route === 'auto') return ['spam', 'likely spam', 'This looks like spam.', 'Promo-style wording: free rewards, giveaways, "click", "limited". Be careful with any link in it.', words(spam.why)];
     return ['ok', 'no red flags found', 'No common scam patterns found.', 'That does not prove it is safe. If it asks for keys, a seed phrase or a payment, it is still a scam.', []];
   }
