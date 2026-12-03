@@ -69,6 +69,13 @@
   <section class="day" id="2026-12-03">
     <time datetime="2026-12-03"><b>3 Dec 2026</b>Thursday</time>
     <div class="entries">
+      <article class="e" id="scam-check"><div class="bar"><span>tool</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Scam Check: is this DM a scam?</h2>
+        <ul><li>A free page where anyone can paste a message from a DM, Telegram or Discord and see if it looks like a crypto scam. No sign-up, nothing stored.</li>
+          <li>It runs on the public Vireo API with the same strict settings as the Telegram guard: "likely scam" only at 0.85 confidence or more, whole words only. It shows the phrases it matched.</li>
+          <li>Four plain safety tips on the page: no admin DMs first, never share a seed phrase, nobody doubles your crypto, check the link.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/usevireo.dev/commit/3d3a08a1fb9d6524b959eaafc3c265a48560697d" target="_blank" rel="noopener">Commit <code>3d3a08a</code></a></p>
+        <a class="go" href="scam-check.html">Check a message →</a></div></article>
       <article class="e" id="telegram-guard"><div class="bar"><span>example</span><span class="t">shipped</span></div><div class="bd">
         <h2>Telegram scam guard</h2>
         <ul><li>A small open-source bot that checks every message in a Telegram group with the Vireo API and warns about, or deletes, likely scams and spam.</li>
