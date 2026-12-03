@@ -8,13 +8,13 @@
  * /ca, /links and /help. In a private chat, any message is checked.
  * Message text is never stored or logged.
  *
- * Environment variables (set in Vercel, never in code):
+ * Environment variables (set in Vercel, never in code). Only the token is required:
  *   TELEGRAM_BOT_TOKEN       from @BotFather
- *   TELEGRAM_WEBHOOK_SECRET  any long random string (letters, digits, _ and -)
+ *   TELEGRAM_WEBHOOK_SECRET  optional; derived from the token when not set
  *   GUARD_MODE               warn (default) or delete
  *
  * One-time setup, after deploying: open
- *   https://www.usevireo.dev/api/telegram?setup=<TELEGRAM_WEBHOOK_SECRET>
+ *   https://www.usevireo.dev/api/telegram?setup
  */
 'use strict';
 
@@ -23,7 +23,9 @@ const g = require('./_lib/guard.js');
 const { send, readJson } = require('./_lib/http.js');
 
 const TOKEN = () => process.env.TELEGRAM_BOT_TOKEN || '';
-const SECRET = () => process.env.TELEGRAM_WEBHOOK_SECRET || '';
+// webhook secret: set one, or it is derived from the token (so only the token is needed)
+const SECRET = () => process.env.TELEGRAM_WEBHOOK_SECRET ||
+  (TOKEN() ? crypto.createHash('sha256').update('vireo-webhook:' + TOKEN()).digest('hex').slice(0, 48) : '');
 const MODE = () => (process.env.GUARD_MODE === 'delete' ? 'delete' : 'warn');
 
 function same(a, b) {
@@ -93,9 +95,12 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
   return 'warned';
 }
 
-async function setup(res, host) {
-  const url = `https://${host}/api/telegram`;
-  await tg('setWebhook', { url, secret_token: SECRET(), allowed_updates: ['message'], drop_pending_updates: true });
+// The webhook always points at this site, so opening the setup link again is harmless.
+const WEBHOOK_URL = () => process.env.TELEGRAM_WEBHOOK_URL || 'https://www.usevireo.dev/api/telegram';
+
+async function setup(res) {
+  const url = WEBHOOK_URL();
+  await tg('setWebhook', { url, secret_token: SECRET(), allowed_updates: ['message'] });
   await tg('setMyCommands', { commands: [
     { command: 'check', description: 'Check a message for scam patterns' },
     { command: 'ca', description: 'Official $VIREO contract' },
@@ -109,11 +114,10 @@ async function setup(res, host) {
 module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const q = new URL(req.url, 'http://x').searchParams;
-    const configured = Boolean(TOKEN() && SECRET());
+    const configured = Boolean(TOKEN());
     if (q.has('setup')) {
-      if (!configured) return send(res, 503, { ok: false, error: 'Set TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET in Vercel first, then redeploy.' });
-      if (!same(q.get('setup'), SECRET())) return send(res, 403, { ok: false, error: 'Wrong setup secret.' });
-      try { return await setup(res, req.headers['x-forwarded-host'] || req.headers.host); } catch (e) { return send(res, 502, { ok: false, error: e.message }); }
+      if (!configured) return send(res, 503, { ok: false, error: 'Add TELEGRAM_BOT_TOKEN in Vercel (Settings > Environment Variables), redeploy, then open this link again.' });
+      try { return await setup(res); } catch (e) { return send(res, 502, { ok: false, error: e.message.replace(TOKEN(), '***') }); }
     }
     return send(res, 200, { name: 'Vireo Telegram bot webhook', configured });
   }
