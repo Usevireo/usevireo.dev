@@ -69,6 +69,12 @@
   <section class="day" id="2026-12-03">
     <time datetime="2026-12-03"><b>3 Dec 2026</b>Thursday</time>
     <div class="entries">
+      <article class="e" id="scam-check-fix"><div class="bar"><span>fix</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Scam Check: fewer false "be careful" answers</h2>
+        <ul><li>Ordinary messages with no scam phrase at all, like "see you tomorrow", were shown as "This might be a scam". The engine still picks a value at low confidence when nothing matches, and the page treated that as a signal.</li>
+          <li>"Be careful" now needs at least one matched scam phrase. Messages that do match are unchanged.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/usevireo.dev/commit/f35e89f83d0efec9ad22f21e2be8ddecb3a6910c" target="_blank" rel="noopener">Commit <code>f35e89f</code></a></p>
+        <a class="go" href="scam-check.html">Check a message →</a></div></article>
       <article class="e" id="scam-check-share"><div class="bar"><span>tool</span><span class="t">shipped</span></div><div class="bd">
         <h2>Share a Scam Check result</h2>
         <ul><li>After a check, Copy link gives a link that reopens the same message and checks it again, so you can show a group what you got.</li>
