@@ -76,6 +76,10 @@
   .words code{font:13px var(--mono);background:var(--ink);color:#f1efe8;padding:2px 7px}
   details{margin-top:12px;font:13px var(--mono)}
   details pre{margin-top:8px;background:var(--ink);color:#f1efe8;padding:12px;overflow:auto;font:12px/1.5 var(--mono);max-height:300px}
+  .share{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .share .sb{font:600 14px var(--sans);border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer;text-decoration:none;box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+  .share .sb:hover{background:var(--amber)}
+  .share small{font:12px var(--mono);opacity:.65}
   .tips{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
   .tip{background:var(--win);border:1.5px solid var(--ink);padding:14px 16px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}
   .tip b{display:block;font-size:17px;letter-spacing:-.02em;margin-bottom:6px}
@@ -89,7 +93,7 @@
 <body>
 <header>
   <a class="brand" href="index.html"><span class="ptile"><svg class="mark" viewBox="0 0 24 24"><path d="M12 2.6 20.6 7.6 12 12.6 3.4 7.6Z" fill="none" stroke="#1b1a22" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.4 9.7 11 14.1v8.3l-7.6-4.4Z" fill="#1b1a22"/><path d="M20.6 9.7 13 14.1v8.3l7.6-4.4Z" fill="#1b1a22" fill-opacity=".55"/></svg></span>Vireo <span class="tag">scam check</span></a>
-  <nav><a href="index.html#product">Product</a><a href="index.html#playground">Playground</a><a href="docs.html">Docs</a><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/usevireo" target="_blank" rel="noopener">X</a></nav>
+  <nav><a href="index.html#product">Product</a><a href="index.html#playground">Playground</a><a href="scam-check.html">Scam check</a><a href="docs.html">Docs</a><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/usevireo" target="_blank" rel="noopener">X</a></nav>
 </header>
 <section class="hero"><div class="in">
   <span class="chip">free tool · no sign-up</span>
@@ -142,6 +146,9 @@
     if (spam.value === true && spam.route === 'auto') return ['spam', 'likely spam', 'This looks like spam.', 'Promo-style wording: free rewards, giveaways, "click", "limited". Be careful with any link in it.', words(spam.why)];
     return ['ok', 'no red flags found', 'No common scam patterns found.', 'That does not prove it is safe. If it asks for keys, a seed phrase or a payment, it is still a scam.', []];
   }
+  function enc(t) { return btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function dec(b) { b = b.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; return decodeURIComponent(escape(atob(b))); }
+  function link(t) { return 'https://www.usevireo.dev/scam-check#m=' + enc(t); }
   function show(html) { var o = $('out'); o.innerHTML = html; o.style.display = 'block'; }
   async function check() {
     var text = $('msg').value.trim();
@@ -155,12 +162,24 @@
       var v = verdict(j.decision || {});
       show('<div class="verdict ' + v[0] + '"><span class="lbl">' + v[1] + '</span><h2>' + v[2] + '</h2><p>' + v[3] + '</p>' +
         (v[4].length ? '<div class="words">' + v[4].map(function (w) { return '<code>' + esc(w) + '</code>'; }).join('') + '</div>' : '') +
+        '<div class="share"><button class="sb" id="cp">Copy link to this result</button><a class="sb" id="tw" target="_blank" rel="noopener">Warn others on X</a><small>the message stays in the link, it is never stored</small></div>' +
         '<details><summary>Raw API response</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details></div>');
+      var url = link(text);
+      if (history.replaceState) history.replaceState(null, '', '#m=' + enc(text));
+      var post = { scam: 'Got a DM like this? Vireo says it looks like a scam. Never share your seed phrase.', unsure: 'Got a DM like this? Vireo says be careful, it might be a scam.', spam: 'Vireo says this message looks like spam. Careful with the links in it.', ok: 'Checked a message with Vireo Scam Check: no common scam patterns found.' }[v[0]];
+      $('tw').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post + '\n\nCheck any message: ' + url);
+      $('cp').addEventListener('click', function () {
+        var done = function () { $('cp').textContent = 'Link copied'; setTimeout(function () { $('cp').textContent = 'Copy link to this result'; }, 1600); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link', url); });
+        else prompt('Copy this link', url);
+      });
     } catch (e) {
       show('<div class="verdict unsure"><span class="lbl">error</span><h2>Could not check right now.</h2><p>' + esc(e.message) + '. Try again in a moment.</p></div>');
     } finally { b.disabled = false; b.textContent = 'Check message'; }
   }
   $('go').addEventListener('click', check);
+  var h = /#m=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (h) { try { $('msg').value = dec(h[1]).slice(0, 4000); check(); } catch (e) {} }
   $('msg').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) check(); });
   Array.prototype.forEach.call(document.querySelectorAll('.ex'), function (b) {
     b.addEventListener('click', function () { $('msg').value = b.getAttribute('data-t'); check(); });
