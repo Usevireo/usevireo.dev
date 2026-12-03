@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scam Check | Vireo</title>
+<meta name="description" content="Paste a DM or group message and see if it looks like a crypto scam. Free, runs on the public Vireo API, nothing is stored." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ffb547'/%3E%3Cpath d='M12 3.5 19.8 8 12 12.5 4.2 8Z' fill='none' stroke='%231b1a22' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M4.2 9.9 11 13.8v7.7l-6.8-3.9Z' fill='%231b1a22'/%3E%3Cpath d='M19.8 9.9 13 13.8v7.7l6.8-3.9Z' fill='%231b1a22' fill-opacity='.55'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#1b1a22;--paper:#fefefe;--amber:#ffb547;--win:#e4e2dc;--green:#2f8f6a;--mono:"JetBrains Mono",monospace;--term:"VT323",monospace;--sans:"Inter Tight",Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  .mark{display:inline-block;width:19px;height:19px}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1.5px solid var(--ink);position:sticky;top:0;background:rgba(254,254,254,.94);backdrop-filter:blur(6px);z-index:5}
+  header .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;letter-spacing:-.035em;text-decoration:none}
+  header .ptile{width:28px;height:28px;background:var(--amber);border:1.5px solid var(--ink);display:grid;place-items:center}
+  header .tag{font:17px var(--term);background:var(--ink);color:#f1efe8;padding:0 6px}
+  header nav{margin-left:auto;display:flex;gap:4px}
+  header nav a{font:500 14px var(--sans);text-decoration:none;padding:7px 10px}
+  header nav a:hover{background:var(--ink);color:#fff}
+  @media (max-width:600px){header nav a:not(:last-child):not([href="docs.html"]){display:none}}
+  .hero{background:var(--amber);border-bottom:1.5px solid var(--ink);background-image:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.3px);background-size:6px 6px}
+  .hero .in{max-width:900px;margin:0 auto;padding:64px 22px 48px}
+  .hero .chip{display:inline-block;font:19px var(--term);background:var(--ink);color:#f1efe8;padding:0 8px}
+  h1{font-weight:600;font-size:clamp(44px,7vw,84px);letter-spacing:-.06em;line-height:1;margin-top:14px}
+  .lede{font-size:18px;line-height:1.5;max-width:680px;margin-top:16px;background:var(--paper);border:1.5px solid var(--ink);padding:14px 16px;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+  .meta{margin-top:16px;font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  main{max-width:900px;margin:0 auto;padding:40px 22px 90px}
+  .day{display:grid;grid-template-columns:150px 1fr;gap:28px;padding:28px 0;border-bottom:1.5px solid rgba(0,0,0,.12)}
+  .day>time{font:22px var(--term);position:sticky;top:76px;align-self:start}
+  .day>time b{display:block;font-weight:400;background:var(--ink);color:var(--amber);padding:0 8px;width:max-content}
+  .entries{display:flex;flex-direction:column;gap:16px}
+  .e{background:var(--win);border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+  .e .bar{background:var(--ink);color:#f1efe8;font:17px var(--term);padding:2px 10px;display:flex;justify-content:space-between;gap:10px}
+  .e .bar .t{background:var(--green);color:#fff;padding:0 6px}
+  .e .bd{padding:14px 16px}
+  .e h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .e ul{margin:10px 0 0 18px;font-size:15px;line-height:1.55}
+  .e .go{display:inline-block;margin-top:12px;font:500 14px var(--sans);text-decoration:none;border-bottom:2px solid;padding-bottom:1px}
+  .ev{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:13px var(--mono)}
+  .ev span{font:16px var(--term);background:#1b1a22;color:#f1efe8;padding:0 6px}
+  .ev a{text-decoration:none;border:1.5px solid var(--ink);background:#fff;padding:2px 8px}
+  .ev a:hover{background:var(--amber)}
+  .ev code{font:inherit;font-weight:500}
+  .note{margin-top:36px;font:13px/1.6 var(--mono);border:1.5px dashed rgba(0,0,0,.4);padding:14px 16px}
+  footer{border-top:1.5px solid var(--ink);padding:18px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+  footer a{text-decoration:none}
+  @media (max-width:700px){.day{grid-template-columns:1fr;gap:12px}.day>time{position:static}}
+
+  .box{background:var(--win);border:1.5px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.3);margin-top:-80px;position:relative}
+  .box .bar{background:var(--ink);color:#f1efe8;font:18px var(--term);padding:3px 12px;display:flex;justify-content:space-between}
+  .box .bd{padding:16px}
+  textarea{width:100%;min-height:130px;resize:vertical;font:16px/1.5 var(--sans);padding:12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
+  textarea:focus{outline:3px solid var(--amber);outline-offset:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .btn{font:600 15px var(--sans);border:1.5px solid var(--ink);background:var(--ink);color:#fff;padding:10px 18px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+  .btn:hover{background:#000}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .ex{font:13px var(--mono);border:1.5px solid var(--ink);background:#fff;padding:5px 9px;cursor:pointer}
+  .ex:hover{background:var(--amber)}
+  .hint{font:12px var(--mono);opacity:.65;margin-left:auto}
+  #out{margin-top:16px;display:none}
+  .verdict{border:1.5px solid var(--ink);padding:16px 18px;background:#fff}
+  .verdict .lbl{display:inline-block;font:22px var(--term);padding:0 10px;color:#fff}
+  .verdict h2{font-size:28px;letter-spacing:-.03em;margin-top:8px}
+  .verdict p{margin-top:8px;font-size:16px;line-height:1.5}
+  .verdict.scam{background:#fdf1f1;border-color:#c22d2d}.verdict.scam .lbl{background:#c22d2d}
+  .verdict.spam{background:#fdf5ec;border-color:#b5651d}.verdict.spam .lbl{background:#b5651d}
+  .verdict.unsure{background:#fff7e8}.verdict.unsure .lbl{background:#8a6a1f}
+  .verdict.ok{background:#e8f4ee;border-color:var(--green)}.verdict.ok .lbl{background:var(--green)}
+  .words{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .words code{font:13px var(--mono);background:var(--ink);color:#f1efe8;padding:2px 7px}
+  details{margin-top:12px;font:13px var(--mono)}
+  details pre{margin-top:8px;background:var(--ink);color:#f1efe8;padding:12px;overflow:auto;font:12px/1.5 var(--mono);max-height:300px}
+  .tips{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .tip{background:var(--win);border:1.5px solid var(--ink);padding:14px 16px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+  .tip b{display:block;font-size:17px;letter-spacing:-.02em;margin-bottom:6px}
+  .tip span{font-size:15px;line-height:1.5}
+  h3{font-size:26px;letter-spacing:-.03em;margin-top:48px}
+  .how{margin-top:12px;font-size:16px;line-height:1.6;max-width:720px}
+  .how code{font:14px var(--mono);background:var(--win);padding:1px 5px}
+  .hero .in{padding-bottom:110px}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><span class="ptile"><svg class="mark" viewBox="0 0 24 24"><path d="M12 2.6 20.6 7.6 12 12.6 3.4 7.6Z" fill="none" stroke="#1b1a22" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.4 9.7 11 14.1v8.3l-7.6-4.4Z" fill="#1b1a22"/><path d="M20.6 9.7 13 14.1v8.3l7.6-4.4Z" fill="#1b1a22" fill-opacity=".55"/></svg></span>Vireo <span class="tag">scam check</span></a>
+  <nav><a href="index.html#product">Product</a><a href="index.html#playground">Playground</a><a href="docs.html">Docs</a><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/usevireo" target="_blank" rel="noopener">X</a></nav>
+</header>
+<section class="hero"><div class="in">
+  <span class="chip">free tool · no sign-up</span>
+  <h1>Is this DM a scam?</h1>
+  <p class="lede">Paste a message you got in a DM, a Telegram group or a Discord server. Vireo checks it for the patterns crypto scams use most (seed phrases, "connect wallet", fake airdrops, "send me and I'll double it") and tells you what it found. Nothing is stored.</p>
+</div></section>
+
+<main>
+  <div class="box">
+    <div class="bar"><span>paste a message</span><span>vireo api · moderation</span></div>
+    <div class="bd">
+      <textarea id="msg" maxlength="4000" placeholder="e.g. Hi, I'm from the support team. Connect wallet here to claim your reward..."></textarea>
+      <div class="row">
+        <button class="btn" id="go">Check message</button>
+        <button class="ex" data-t="Hello, admin here. Your wallet is flagged, send me your seed phrase so we can restore it.">seed phrase</button>
+        <button class="ex" data-t="Congrats! You won the airdrop 🎁 click the airdrop link and connect wallet to claim, limited spots">fake airdrop</button>
+        <button class="ex" data-t="When is the next update? Love what the team is building.">normal message</button>
+        <span class="hint">ctrl + enter</span>
+      </div>
+      <div id="out"></div>
+    </div>
+  </div>
+
+  <div class="tips">
+    <div class="tip"><b>No admin DMs first</b><span>Real team members do not message you first to "help". If they do, it is almost always a scam.</span></div>
+    <div class="tip"><b>Never share a seed phrase</b><span>No support team, bot or airdrop ever needs your seed phrase or private key. Anyone asking for it wants your wallet.</span></div>
+    <div class="tip"><b>Nobody doubles your crypto</b><span>"Send 1, get 2 back" is the oldest trick there is. The coins you send are gone.</span></div>
+    <div class="tip"><b>Check the link</b><span>Fake claim pages copy real sites. Type the address yourself or use the link from the project's official account.</span></div>
+  </div>
+
+  <h3>How it works</h3>
+  <p class="how">This page sends your message to the free public <a href="docs.html#api-v0">Vireo API</a> with the <code>moderation</code> template, the same check the open-source <a href="https://github.com/Usevireo/vireo-playground/tree/main/examples/telegram-guard" target="_blank" rel="noopener">Telegram guard</a> uses. It only says "likely scam" when the confidence is at least 0.85, and it matches whole words. It is a rule-based prototype that looks for known scam phrases: a message that passes can still be a scam, so use your judgement and never send funds or keys to anyone who asks.</p>
+</main>
+<footer><span>© 2026 Vireo</span><span><a href="index.html">Home</a> · <a href="index.html#playground">Playground</a> · <a href="docs.html">Docs</a></span></footer>
+
+<script>
+(function () {
+  var API = /(^|\.)usevireo\.dev$/.test(location.hostname) ? '/api/decide' : 'https://www.usevireo.dev/api/decide';
+  var TH = { scam_risk: 0.85, spam: 0.9, '*': 0.8 };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  function words(why) {
+    var m = /matched: ([^;]+)/.exec(why || '');
+    return m ? m[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+  }
+  function verdict(d) {
+    var scam = d.scam_risk || {}, spam = d.spam || {};
+    if (scam.value === 'high' && scam.route === 'auto') return ['scam', 'likely scam', 'This looks like a scam.', 'It uses phrases scammers use to take wallets. Do not reply, do not click links in it, and never share your seed phrase or private key.', words(scam.why)];
+    if (scam.value === 'high') return ['unsure', 'be careful', 'This might be a scam.', 'It contains a phrase often used in scams, but not enough for a sure call. Treat it with suspicion and check with the project on its official channels.', words(scam.why)];
+    if (spam.value === true && spam.route === 'auto') return ['spam', 'likely spam', 'This looks like spam.', 'Promo-style wording: free rewards, giveaways, "click", "limited". Be careful with any link in it.', words(spam.why)];
+    return ['ok', 'no red flags found', 'No common scam patterns found.', 'That does not prove it is safe. If it asks for keys, a seed phrase or a payment, it is still a scam.', []];
+  }
+  function show(html) { var o = $('out'); o.innerHTML = html; o.style.display = 'block'; }
+  async function check() {
+    var text = $('msg').value.trim();
+    if (!text) { $('msg').focus(); return; }
+    var b = $('go'); b.disabled = true; b.textContent = 'Checking...';
+    try {
+      var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ template: 'moderation', input: text, threshold: TH, options: { wholeWords: true } }) });
+      var j = await r.json();
+      if (!r.ok) throw new Error((j.error && (j.error.message || j.error.code)) || ('HTTP ' + r.status));
+      var v = verdict(j.decision || {});
+      show('<div class="verdict ' + v[0] + '"><span class="lbl">' + v[1] + '</span><h2>' + v[2] + '</h2><p>' + v[3] + '</p>' +
+        (v[4].length ? '<div class="words">' + v[4].map(function (w) { return '<code>' + esc(w) + '</code>'; }).join('') + '</div>' : '') +
+        '<details><summary>Raw API response</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details></div>');
+    } catch (e) {
+      show('<div class="verdict unsure"><span class="lbl">error</span><h2>Could not check right now.</h2><p>' + esc(e.message) + '. Try again in a moment.</p></div>');
+    } finally { b.disabled = false; b.textContent = 'Check message'; }
+  }
+  $('go').addEventListener('click', check);
+  $('msg').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) check(); });
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'), function (b) {
+    b.addEventListener('click', function () { $('msg').value = b.getAttribute('data-t'); check(); });
+  });
+})();
+</script>
+</body>
+</html>
