@@ -21,6 +21,8 @@
 const crypto = require('node:crypto');
 const g = require('./_lib/guard.js');
 const { send, readJson } = require('./_lib/http.js');
+const { buybotKey } = require('./_lib/buys.js');
+const GROUP = () => process.env.TELEGRAM_CHAT_ID || '@usevireo';
 
 const TOKEN = () => process.env.TELEGRAM_BOT_TOKEN || '';
 // webhook secret: set one, or it is derived from the token (so only the token is needed)
@@ -75,6 +77,15 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
       if (!target) { await api.say(chat, 'Send /check followed by the message, or reply /check to a message.', m.message_id); return 'check-empty'; }
       await api.say(chat, g.checkReply(g.check(target)), m.message_id);
       return 'check';
+    }
+    if (c.cmd === 'buybot' && isPrivate) {
+      // only admins of the community group get the cron link
+      const member = await api.tg('getChatMember', { chat_id: GROUP(), user_id: m.from.id }).catch(() => null);
+      if (!member || !['creator', 'administrator'].includes(member.status)) {
+        await api.say(chat, `Only admins of ${GROUP()} can set up buy alerts.`); return 'buybot-denied';
+      }
+      await api.say(chat, `Buy alerts for ${GROUP()}.\n\nAsk a cron service (for example cron-job.org) to open this link every minute. Keep it private:\n\nhttps://www.usevireo.dev/api/buys?key=${buybotKey()}\n\nAdd &dry=1 to the end to see buys without posting.`);
+      return 'buybot';
     }
     if (c.cmd === 'start' || c.cmd === 'help') { await api.say(chat, g.HELP, m.message_id); return 'help'; }
     if (isPrivate) { await api.say(chat, g.HELP); return 'help'; }
