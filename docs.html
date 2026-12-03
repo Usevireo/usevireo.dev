@@ -78,6 +78,20 @@
   .note p{margin:0;font-size:15px}
 
   /* code */
+  .try{margin:18px 0;border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.18);max-width:820px;background:#fff}
+  .try-hd{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#f1efe8;font:16px var(--term);padding:4px 12px}
+  .try-live{background:#2f8f6a;color:#fff;padding:0 8px}
+  .try-bd{padding:14px}
+  .try-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+  .try-row label{font:14px var(--mono);display:flex;align-items:center;gap:6px}
+  .try-row select,.try-row input[type=number]{font:14px var(--mono);border:1.5px solid var(--ink);padding:4px 6px;background:#fff}
+  .try-row input[type=number]{width:72px}
+  .try textarea{width:100%;box-sizing:border-box;font:14px/1.5 var(--mono);border:1.5px solid var(--ink);padding:8px 10px;margin-bottom:10px;resize:vertical}
+  #trySend{font:500 14px var(--sans);background:var(--ink);color:#fff;border:0;padding:9px 16px;cursor:pointer}
+  #trySend:disabled{opacity:.6;cursor:wait}
+  .try-status{font:14px var(--mono)}
+  .try-status.ok{color:#1f6b4e}.try-status.err{color:#9c2222}
+  .try-out{margin:0;background:#16151d;color:#e9e6dc;font:13px/1.55 var(--mono);padding:12px 14px;max-height:360px;overflow:auto;white-space:pre}
   .code{margin:18px 0;border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.18);max-width:820px;background:#16151d}
   .code .hd{display:flex;align-items:center;background:var(--ink);color:#f1efe8;font:16px var(--term)}
   .code .hd button.t{background:none;border:0;color:#a9a6b5;font:16px var(--term);padding:4px 12px;cursor:pointer;border-right:1px solid #33313d}
@@ -224,7 +238,7 @@
     <div class="crumbs"><a href="index.html">Vireo</a> / Docs / <span id="crumb">Introduction</span></div>
     <h1>Vireo Decide documentation</h1>
     <p class="lede">Everything you need to call Vireo Decide from your application: how the model works, how to authenticate, the full API reference, and practical guides for taking it to production.</p>
-    <div class="meta"><span>Last updated 2 Dec 2026</span><span>·</span><span>API design preview</span><span>·</span><span id="readtime"></span></div>
+    <div class="meta"><span>Last updated 3 Dec 2026</span><span>·</span><span>API design preview</span><span>·</span><span id="readtime"></span></div>
     <div class="note warn"><span class="ic">PREVIEW</span><p><strong>Live today: <a href="#api-v0">API v0</a>, free, at <code>POST /api/decide</code>.</strong> It runs the open-source rule-based engine. The trained-model API described in the rest of this page is planned and not available yet: there are no API keys, plans or SDKs for it, and its numbers are design targets, not measurements. What runs today is the free <a href="index.html#playground">playground</a> and the open-source engine on <a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a>, which use the same schema, output and threshold ideas. Every release is dated on the <a href="changelog.html">changelog</a>.</p></div>
 
     <!-- LIVE API V0 -->
@@ -255,6 +269,51 @@
         <tr><td><code>threshold</code></td><td>number or object</td><td><code>0.8</code> by default, or per field: <code>{"urgency": 0.5, "*": 0.8}</code></td></tr>
         <tr><td><code>options</code></td><td>object</td><td><code>{"negation": true, "wholeWords": false}</code></td></tr>
       </table>
+      <h3 id="api-try">Try it</h3>
+      <p>This sends a real request to the live API from your browser.</p>
+      <div class="try" id="try">
+        <div class="try-hd"><span>POST /api/decide</span><span class="try-live">live</span></div>
+        <div class="try-bd">
+          <div class="try-row">
+            <label>template <select id="tryTpl"><option value="support">support</option><option value="payments">payments</option><option value="moderation">moderation</option><option value="leads">leads</option></select></label>
+            <label>threshold <input id="tryTh" type="number" min="0" max="1" step="0.05" value="0.8"></label>
+            <label class="chk"><input id="tryWw" type="checkbox"> whole words</label>
+          </div>
+          <textarea id="tryIn" rows="3" aria-label="Message">I was charged twice for my November invoice, please refund one of them.</textarea>
+          <div class="try-row"><button type="button" id="trySend">Send request</button><span id="tryStatus" class="try-status"></span></div>
+          <pre id="tryOut" class="try-out">Press "Send request" to call the API.</pre>
+        </div>
+      </div>
+
+      <h3 id="api-code">From your code</h3>
+      <div class="code"><div class="hd"><button class="t on" data-l="apijs">JavaScript</button><button class="t" data-l="apipy">Python</button><button class="copy">Copy</button></div>
+<pre class="on" data-l="apijs"><span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"https://www.usevireo.dev/api/decide"</span>, {
+  method: <span class="s">"POST"</span>,
+  headers: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },
+  body: JSON.stringify({
+    template: <span class="s">"support"</span>,
+    input: ticket.body,
+    threshold: { urgency: <span class="n">0.5</span>, <span class="s">"*"</span>: <span class="n">0.8</span> },
+  }),
+});
+<span class="k">const</span> { route, decision } = <span class="k">await</span> res.json();
+
+<span class="k">if</span> (route === <span class="s">"auto"</span>) assign(ticket, decision.team.value);
+<span class="k">else</span> reviewQueue.push(ticket);</pre>
+<pre data-l="apipy"><span class="k">import</span> requests
+
+res = requests.post(<span class="s">"https://www.usevireo.dev/api/decide"</span>, json={
+    <span class="s">"template"</span>: <span class="s">"support"</span>,
+    <span class="s">"input"</span>: ticket_body,
+    <span class="s">"threshold"</span>: {<span class="s">"urgency"</span>: <span class="n">0.5</span>, <span class="s">"*"</span>: <span class="n">0.8</span>},
+})
+data = res.json()
+
+<span class="k">if</span> data[<span class="s">"route"</span>] == <span class="s">"auto"</span>:
+    assign(ticket, data[<span class="s">"decision"</span>][<span class="s">"team"</span>][<span class="s">"value"</span>])
+<span class="k">else</span>:
+    review_queue.append(ticket)</pre></div>
+
       <p><code>GET /api/templates</code> lists every built-in template with its fields and examples. Errors come back as <code>{"error": {"code", "message"}}</code> with a 4xx status. CORS is open, so you can call it from a browser. Source: <a href="https://github.com/Usevireo/usevireo.dev/tree/main/api" target="_blank" rel="noopener">api/ on GitHub</a>.</p>
     </section>
 
@@ -693,6 +752,37 @@ $$('.code').forEach(box=>{
 });
 const savedLang=localStorage.getItem('vireo_lang');
 if(savedLang) document.querySelector(`button.t[data-l="${savedLang}"]`)?.click();
+
+/* API v0: live "Try it" console */
+(() => {
+  const btn = $('#trySend'); if (!btn) return;
+  const url = location.protocol === 'file:' ? 'https://www.usevireo.dev/api/decide' : '/api/decide';
+  btn.onclick = async () => {
+    const status = $('#tryStatus'), out = $('#tryOut');
+    const th = Number($('#tryTh').value);
+    const body = { template: $('#tryTpl').value, input: $('#tryIn').value, threshold: Number.isFinite(th) ? th : 0.8, options: { wholeWords: $('#tryWw').checked } };
+    btn.disabled = true; status.className = 'try-status'; status.textContent = 'Sending…';
+    const t0 = performance.now();
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      const ms = Math.round(performance.now() - t0);
+      status.className = 'try-status ' + (res.ok ? 'ok' : 'err');
+      status.textContent = `${res.status} ${res.ok ? 'OK' : 'error'} · ${ms} ms`;
+      out.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      status.className = 'try-status err'; status.textContent = 'Could not reach the API';
+      out.textContent = String(e.message || e);
+    } finally { btn.disabled = false; }
+  };
+  const examples = {
+    support: 'I was charged twice for my November invoice, please refund one of them.',
+    payments: '$2,400 purchase on a brand new card, third attempt in 5 minutes, shipping to a different country.',
+    moderation: 'Send me your seed phrase to claim your free reward.',
+    leads: 'We are a fintech with SSO and an annual contract in mind. Can we book a demo this week?',
+  };
+  $('#tryTpl').onchange = (e) => { $('#tryIn').value = examples[e.target.value]; };
+})();
 
 /* toc for current section + scroll spy */
 function buildToc(sec){
