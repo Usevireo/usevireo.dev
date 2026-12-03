@@ -69,6 +69,13 @@
   <section class="day" id="2026-12-03">
     <time datetime="2026-12-03"><b>3 Dec 2026</b>Thursday</time>
     <div class="entries">
+      <article class="e" id="telegram-guard"><div class="bar"><span>example</span><span class="t">shipped</span></div><div class="bd">
+        <h2>Telegram scam guard</h2>
+        <ul><li>A small open-source bot that checks every message in a Telegram group with the Vireo API and warns about, or deletes, likely scams and spam.</li>
+          <li>It only acts when the API is confident: strict per-field thresholds and whole words. On a sample chat it flagged the seed-phrase scam, the airdrop spam and a fake "admin" message, and left 4 normal messages alone.</li>
+          <li>Try it without Telegram with --dry-run. Zero dependencies, Node 18+.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/vireo-playground/commit/9c49e320702a2eb249061c7301d2394630904349" target="_blank" rel="noopener">Commit <code>9c49e32</code></a></p>
+        <a class="go" href="https://github.com/Usevireo/vireo-playground/tree/main/examples/telegram-guard" target="_blank" rel="noopener">Set it up →</a></div></article>
       <article class="e" id="api-try-it"><div class="bar"><span>api</span><span class="t">shipped</span></div><div class="bd">
         <h2>Try the API from the docs</h2>
         <ul><li>A live console in the docs: pick a template, type a message, press Send, and see the real response from the API with its status and time.</li>
