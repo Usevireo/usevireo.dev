@@ -207,6 +207,7 @@
     <div id="sideLinks">
       <h6>Getting started</h6>
       <a href="#api-v0">API v0 (live)</a>
+      <a href="#mcp">MCP server (live)</a>
       <a href="#intro">Introduction</a>
       <a href="#quickstart">Quickstart</a>
       <a href="#auth">Authentication</a>
@@ -315,6 +316,34 @@ data = res.json()
     review_queue.append(ticket)</pre></div>
 
       <p><code>GET /api/templates</code> lists every built-in template with its fields and examples. Errors come back as <code>{"error": {"code", "message"}}</code> with a 4xx status. CORS is open, so you can call it from a browser. Source: <a href="https://github.com/Usevireo/usevireo.dev/tree/main/api" target="_blank" rel="noopener">api/ on GitHub</a>.</p>
+    </section>
+
+    <section class="doc" id="mcp">
+      <span class="kicker">Live today</span>
+      <h2>MCP server: Vireo for AI agents<a class="anchor" href="#mcp">#</a></h2>
+      <p>Vireo is also a remote <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">MCP</a> server, so an AI agent can call it as a tool: check a message for scams before acting on it, or label a message with typed values and a confidence score and send it to a human when the confidence is low. Free, no key, nothing stored. It runs the same open-source engine as API v0.</p>
+      <div class="code"><div class="hd"><span class="fname">server url</span><button class="copy">Copy</button></div>
+<pre class="on">https://www.usevireo.dev/api/mcp</pre></div>
+      <p>Add it to any MCP client that supports remote servers (Streamable HTTP). In Claude Code:</p>
+      <div class="code"><div class="hd"><span class="fname">shell</span><button class="copy">Copy</button></div>
+<pre class="on">claude mcp add --transport http vireo https://www.usevireo.dev/api/mcp</pre></div>
+      <p>Or in a client that uses a JSON config:</p>
+      <div class="code"><div class="hd"><span class="fname">mcp.json</span><button class="copy">Copy</button></div>
+<pre class="on">{
+  <span class="s">"mcpServers"</span>: {
+    <span class="s">"vireo"</span>: { <span class="s">"type"</span>: <span class="s">"http"</span>, <span class="s">"url"</span>: <span class="s">"https://www.usevireo.dev/api/mcp"</span> }
+  }
+}</pre></div>
+      <table class="tbl">
+        <tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr>
+        <tr><td><code>scam_check</code></td><td><code>message</code></td><td><code>verdict</code> (scam, unsure, spam or ok), the words that <code>matched</code>, and <code>advice</code>. Same check as the Telegram guard and <a href="scam-check.html">Scam Check</a>.</td></tr>
+        <tr><td><code>decide</code></td><td><code>input</code>, <code>template</code>, <code>threshold</code></td><td>A typed value per field with its confidence and route (<code>auto</code> or <code>review</code>). Templates: support, payments, moderation, leads.</td></tr>
+        <tr><td><code>vireo_bonding_progress</code></td><td>none</td><td>Live $VIREO bonding progress read from Robinhood Chain, the same data as <a href="progress.html">/progress</a>.</td></tr>
+      </table>
+      <p>Raw JSON-RPC works too, for a quick test:</p>
+      <div class="code"><div class="hd"><span class="fname">shell</span><button class="copy">Copy</button></div>
+<pre class="on">curl https://www.usevireo.dev/api/mcp   -H <span class="s">"Content-Type: application/json"</span> -H <span class="s">"Accept: application/json, text/event-stream"</span>   -d <span class="s">'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"scam_check","arguments":{"message":"Send me your seed phrase to claim the airdrop"}}}'</span></pre></div>
+      <p>The server is stateless: every POST gets a JSON answer and there is no session. The engine is rule-based, so a message that passes <code>scam_check</code> can still be a scam. Source: <a href="https://github.com/Usevireo/usevireo.dev/blob/main/api/mcp.js" target="_blank" rel="noopener">api/mcp.js on GitHub</a>.</p>
     </section>
 
     <!-- INTRODUCTION -->
