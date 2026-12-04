@@ -8,6 +8,7 @@
  *   scam_check              is this message a crypto scam or spam? (same check as the Telegram guard)
  *   decide                  run a Vireo template on a message: typed values, confidence, route
  *   vireo_bonding_progress  live $VIREO bonding progress, read from Robinhood Chain
+ *   vireo_security          live checks on the $VIREO contract: mint, owner, proxy, pause, blacklist, fees
  *
  * Add it to an MCP client as a remote server: https://www.usevireo.dev/api/mcp
  */
@@ -16,6 +17,7 @@
 const engine = require('../pg-core.js');
 const g = require('./_lib/guard.js');
 const { progress } = require('./_lib/progress.js');
+const { security } = require('./_lib/security.js');
 const { VERSION, cors, send, readJson } = require('./_lib/http.js');
 
 const SERVER = { name: 'vireo', title: 'Vireo', version: '1.0.0' };
@@ -71,6 +73,12 @@ const TOOLS = [
     description: 'Live bonding progress of the $VIREO token on Pons (Robinhood Chain): ETH in the bonding curve, ETH to go to 4.20 ETH, holders and tokens sold. Read straight from the chain.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { title: '$VIREO bonding progress', readOnlyHint: true, openWorldHint: true },
+  },  {
+    name: 'vireo_security',
+    title: '$VIREO security checks',
+    description: 'Live checks on the $VIREO token contract on Robinhood Chain: can anyone mint, pause, blacklist, set fees or upgrade the code; is there an owner key; burned supply and holder concentration. Each check says how it was read from the chain.',
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { title: '$VIREO security checks', readOnlyHint: true, openWorldHint: true },
   },
 ];
 
@@ -112,6 +120,14 @@ async function callTool(name, args) {
     try {
       const p = await progress();
       return { content: text(JSON.stringify(p, null, 2)), structuredContent: p };
+    } catch (e) {
+      return { content: text('Could not read Robinhood Chain right now. Try again in a minute.'), isError: true };
+    }
+  }
+  if (name === 'vireo_security') {
+    try {
+      const r = await security();
+      return { content: text(JSON.stringify(r, null, 2)), structuredContent: r };
     } catch (e) {
       return { content: text('Could not read Robinhood Chain right now. Try again in a minute.'), isError: true };
     }

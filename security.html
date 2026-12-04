@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>$VIREO security, checked live | Vireo</title>
+<meta name="description" content="Can anyone mint, pause, blacklist or change $VIREO? Each check is read live from the contract on Robinhood Chain, every time you open the page." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ffb547'/%3E%3Cpath d='M12 3.5 19.8 8 12 12.5 4.2 8Z' fill='none' stroke='%231b1a22' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M4.2 9.9 11 13.8v7.7l-6.8-3.9Z' fill='%231b1a22'/%3E%3Cpath d='M19.8 9.9 13 13.8v7.7l6.8-3.9Z' fill='%231b1a22' fill-opacity='.55'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#1b1a22;--paper:#fefefe;--amber:#ffb547;--win:#e4e2dc;--green:#2f8f6a;--mono:"JetBrains Mono",monospace;--term:"VT323",monospace;--sans:"Inter Tight",Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  .mark{display:inline-block;width:19px;height:19px}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1.5px solid var(--ink);position:sticky;top:0;background:rgba(254,254,254,.94);backdrop-filter:blur(6px);z-index:5}
+  header .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;letter-spacing:-.035em;text-decoration:none}
+  header .ptile{width:28px;height:28px;background:var(--amber);border:1.5px solid var(--ink);display:grid;place-items:center}
+  header .tag{font:17px var(--term);background:var(--ink);color:#f1efe8;padding:0 6px}
+  header nav{margin-left:auto;display:flex;gap:4px}
+  header nav a{font:500 14px var(--sans);text-decoration:none;padding:7px 10px}
+  header nav a:hover{background:var(--ink);color:#fff}
+  @media (max-width:600px){header nav a:not(:last-child):not([href="docs.html"]){display:none}}
+  .hero{background:var(--amber);border-bottom:1.5px solid var(--ink);background-image:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.3px);background-size:6px 6px}
+  .hero .in{max-width:900px;margin:0 auto;padding:64px 22px 48px}
+  .hero .chip{display:inline-block;font:19px var(--term);background:var(--ink);color:#f1efe8;padding:0 8px}
+  h1{font-weight:600;font-size:clamp(44px,7vw,84px);letter-spacing:-.06em;line-height:1;margin-top:14px}
+  .lede{font-size:18px;line-height:1.5;max-width:680px;margin-top:16px;background:var(--paper);border:1.5px solid var(--ink);padding:14px 16px;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+  .meta{margin-top:16px;font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  main{max-width:900px;margin:0 auto;padding:40px 22px 90px}
+  .day{display:grid;grid-template-columns:150px 1fr;gap:28px;padding:28px 0;border-bottom:1.5px solid rgba(0,0,0,.12)}
+  .day>time{font:22px var(--term);position:sticky;top:76px;align-self:start}
+  .day>time b{display:block;font-weight:400;background:var(--ink);color:var(--amber);padding:0 8px;width:max-content}
+  .entries{display:flex;flex-direction:column;gap:16px}
+  .e{background:var(--win);border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+  .e .bar{background:var(--ink);color:#f1efe8;font:17px var(--term);padding:2px 10px;display:flex;justify-content:space-between;gap:10px}
+  .e .bar .t{background:var(--green);color:#fff;padding:0 6px}
+  .e .bd{padding:14px 16px}
+  .e h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .e ul{margin:10px 0 0 18px;font-size:15px;line-height:1.55}
+  .e .go{display:inline-block;margin-top:12px;font:500 14px var(--sans);text-decoration:none;border-bottom:2px solid;padding-bottom:1px}
+  .ev{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:13px var(--mono)}
+  .ev span{font:16px var(--term);background:#1b1a22;color:#f1efe8;padding:0 6px}
+  .ev a{text-decoration:none;border:1.5px solid var(--ink);background:#fff;padding:2px 8px}
+  .ev a:hover{background:var(--amber)}
+  .ev code{font:inherit;font-weight:500}
+  .note{margin-top:36px;font:13px/1.6 var(--mono);border:1.5px dashed rgba(0,0,0,.4);padding:14px 16px}
+  footer{border-top:1.5px solid var(--ink);padding:18px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+  footer a{text-decoration:none}
+  @media (max-width:700px){.day{grid-template-columns:1fr;gap:12px}.day>time{position:static}}
+
+  .box{background:var(--win);border:1.5px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.3);margin-top:-80px;position:relative}
+  .box .bar{background:var(--ink);color:#f1efe8;font:18px var(--term);padding:3px 12px;display:flex;justify-content:space-between}
+  .box .bd{padding:16px}
+  textarea{width:100%;min-height:130px;resize:vertical;font:16px/1.5 var(--sans);padding:12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
+  textarea:focus{outline:3px solid var(--amber);outline-offset:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .btn{font:600 15px var(--sans);border:1.5px solid var(--ink);background:var(--ink);color:#fff;padding:11px 18px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.3);text-decoration:none;display:inline-block}
+  .btn:hover{background:#000}.btn.ghost{background:#fff;color:var(--ink)}.btn.ghost:hover{background:var(--amber)}
+  .sum{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .sum b{font:600 clamp(40px,6vw,72px)/1 var(--sans);letter-spacing:-.05em}
+  .sum span{font:16px var(--mono);opacity:.75}
+  .checks{margin-top:18px;display:grid;gap:10px}
+  .ck{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:#fff;border:1.5px solid var(--ink);padding:14px 16px}
+  .ck .st{grid-row:span 3;font:20px var(--term);color:#fff;padding:2px 10px;align-self:start}
+  .ck.pass .st{background:var(--green)}.ck.fail .st{background:#c22d2d}
+  .ck b{font-size:19px;letter-spacing:-.02em}
+  .ck p{margin:0;font-size:15px;line-height:1.45}
+  .ck small{font:12px var(--mono);opacity:.6}
+  .stats{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .stat{background:#fff;border:1.5px solid var(--ink);padding:14px 16px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+  .stat b{display:block;font:600 30px var(--sans);letter-spacing:-.04em}
+  .stat span{font:12px var(--mono);text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+  .stat small{display:block;font:13px var(--mono);opacity:.6;margin-top:2px}
+  .cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .upd{font:12px var(--mono);opacity:.65;margin-left:auto}
+  .err{display:none;margin-top:14px;font:14px var(--mono);color:#c22d2d}
+  h3{font-size:26px;letter-spacing:-.03em;margin-top:48px}
+  .how{margin-top:12px;font-size:16px;line-height:1.6;max-width:760px}
+  .how code{font:14px var(--mono);background:var(--win);padding:1px 5px}
+  .hero .in{padding-bottom:110px}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><span class="ptile"><svg class="mark" viewBox="0 0 24 24"><path d="M12 2.6 20.6 7.6 12 12.6 3.4 7.6Z" fill="none" stroke="#1b1a22" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.4 9.7 11 14.1v8.3l-7.6-4.4Z" fill="#1b1a22"/><path d="M20.6 9.7 13 14.1v8.3l7.6-4.4Z" fill="#1b1a22" fill-opacity=".55"/></svg></span>Vireo <span class="tag">security</span></a>
+  <nav><a href="index.html#product">Product</a><a href="index.html#playground">Playground</a><a href="scam-check.html">Scam check</a><a href="progress.html">Progress</a><a href="security.html">Security</a><a href="docs.html">Docs</a><a href="https://github.com/Usevireo/vireo-playground" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/usevireo" target="_blank" rel="noopener">X</a><a href="https://t.me/usevireo" target="_blank" rel="noopener">Telegram</a></nav>
+</header>
+<section class="hero"><div class="in">
+  <span class="chip">checked live · Robinhood Chain</span>
+  <h1>Is $VIREO safe to hold?</h1>
+  <p class="lede">Can anyone mint more, freeze transfers, block a wallet, change the code or take a fee? This page does not ask you to trust us. It reads the deployed contract on Robinhood Chain every time you open it and shows how each answer was found.</p>
+</div></section>
+
+<main>
+  <div class="box">
+    <div class="bar"><span>vireo_token · 0x1db2…bddf</span><span id="src">reading the chain…</span></div>
+    <div class="bd">
+      <div class="sum"><b id="score">…</b><span id="scoreTxt">checks passed</span></div>
+      <div class="checks" id="checks"></div>
+      <div class="stats">
+        <div class="stat"><span>Total supply</span><b id="supply">…</b><small>fixed, can only go down</small></div>
+        <div class="stat"><span>Burned</span><b id="burned">…</b><small id="burnedPct">&nbsp;</small></div>
+        <div class="stat"><span>Largest wallet</span><b id="top1">…</b><small>of supply, curve excluded</small></div>
+        <div class="stat"><span>Top 10 wallets</span><b id="top10">…</b><small id="holders">&nbsp;</small></div>
+      </div>
+      <div class="cta">
+        <a class="btn" href="https://robinhoodchain.blockscout.com/address/0x1db2985a29fcd16a6c70f1c9f169440bd299bddf?tab=contract" target="_blank" rel="noopener">See the contract yourself ↗</a>
+        <a class="btn ghost" href="progress.html">Bonding progress →</a>
+        <a class="btn ghost" href="https://t.me/usevireo" target="_blank" rel="noopener">Join the Telegram ↗</a>
+        <span class="upd" id="upd"></span>
+      </div>
+      <p class="err" id="err">Could not read the chain right now. Refresh in a minute.</p>
+    </div>
+  </div>
+
+  <h3>How it works</h3>
+  <p class="how">A contract can only do what its deployed code contains. Solidity contracts pick which function to run by comparing a 4-byte selector, so every function a contract has shows up in its bytecode. This page downloads the $VIREO bytecode and looks for the selectors of risky functions (mint, owner, pause, blacklist, fee setters, upgrade, permit). It also reads the EIP-1967 proxy slots, which hold an address only when the code can be swapped. The data comes from the public <a href="api/security">/api/security</a> endpoint, which you can call yourself.</p>
+  <p class="how">What this does not cover: the price, the people behind a project, or every line of the Pons curve contract, which is Pons code. Passing these checks means the token has no admin powers. It does not mean the price cannot go down. $VIREO is a crypto asset and its price can go to zero. Nothing here is financial advice.</p>
+</main>
+<footer><span>© 2026 Vireo</span><span><a href="index.html">Home</a> · <a href="index.html#playground">Playground</a> · <a href="docs.html">Docs</a></span></footer>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var api = (location.hostname.indexOf('usevireo.dev') >= 0 ? '' : 'https://www.usevireo.dev') + '/api/security';
+  var n = function (x) { return Number(x).toLocaleString('en-US'); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  fetch(api).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (s) {
+    var passed = s.checks.filter(function (c) { return c.pass; }).length;
+    $('score').textContent = passed + ' / ' + s.checks.length;
+    $('scoreTxt').textContent = s.all_pass ? 'checks passed · no admin powers found' : 'checks passed';
+    $('checks').innerHTML = s.checks.map(function (c) {
+      return '<div class="ck ' + (c.pass ? 'pass' : 'fail') + '"><span class="st">' + (c.pass ? 'PASS' : 'FLAG') + '</span><b>' + esc(c.title) + '</b><p>' + esc(c.detail) + '</p><small>how: ' + esc(c.how) + '</small></div>';
+    }).join('');
+    $('supply').textContent = n(s.supply.total);
+    $('burned').textContent = n(s.supply.burned);
+    $('burnedPct').textContent = (s.supply.burned / s.supply.total * 100).toFixed(2) + '% of supply, sent to 0x…dead';
+    $('top1').textContent = s.holders.top_wallet_pct_of_supply + '%';
+    $('top10').textContent = s.holders.top10_pct_of_supply + '%';
+    $('holders').textContent = 'of supply · ' + s.holders.holders + ' holders';
+    $('src').textContent = 'live · Robinhood Chain';
+    $('upd').textContent = 'checked ' + new Date(s.updated).toLocaleTimeString();
+  }).catch(function () { $('err').style.display = 'block'; });
+})();
+</script>
+</body>
+</html>

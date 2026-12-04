@@ -24,6 +24,7 @@ const g = require('./_lib/guard.js');
 const { send, readJson } = require('./_lib/http.js');
 const { buybotKey } = require('./_lib/buys.js');
 const { progress, progressText } = require('./_lib/progress.js');
+const { security } = require('./_lib/security.js');
 const GROUP = () => process.env.TELEGRAM_CHAT_ID || '@usevireo';
 
 const TOKEN = () => process.env.TELEGRAM_BOT_TOKEN || '';
@@ -117,6 +118,21 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
   if (c) {
     if (c.cmd === 'ca' || c.cmd === 'contract') { await api.say(chat, g.CA_TEXT, m.message_id); return 'ca'; }
     if (c.cmd === 'links') { await api.say(chat, g.LINKS, m.message_id); return 'links'; }
+    if (c.cmd === 'security' || c.cmd === 'audit') {
+      const r = await (api.security || security)().catch(() => null);
+      const msg = r
+        ? `$VIREO security, read live from the contract
+
+${r.checks.map((x) => `${x.pass ? '✅' : '⚠️'} ${x.title}`).join('\n')}
+
+Burned: ${r.supply.burned.toLocaleString('en-US')} VIREO
+Largest wallet: ${r.holders.top_wallet_pct_of_supply}% of supply
+
+How each check works: usevireo.dev/security`
+        : 'Could not read Robinhood Chain right now. See usevireo.dev/security';
+      await api.say(chat, msg, m.message_id);
+      return 'security';
+    }
     if (c.cmd === 'progress' || c.cmd === 'bonding') {
       const p = await (api.progress || progress)().catch(() => null);
       await api.say(chat, p ? progressText(p) : 'Could not read Robinhood Chain right now. See usevireo.dev/progress', m.message_id);
@@ -166,6 +182,7 @@ async function setup(res) {
     { command: 'check', description: 'Check a message for scam patterns' },
     { command: 'ca', description: 'Official $VIREO contract' },
     { command: 'progress', description: 'Live $VIREO bonding progress' },
+    { command: 'security', description: 'Live checks on the $VIREO contract' },
     { command: 'links', description: 'Website, docs, GitHub' },
     { command: 'help', description: 'What this bot does' },
   ] });

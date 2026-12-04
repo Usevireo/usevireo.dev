@@ -339,6 +339,7 @@ data = res.json()
         <tr><td><code>scam_check</code></td><td><code>message</code></td><td><code>verdict</code> (scam, unsure, spam or ok), the words that <code>matched</code>, and <code>advice</code>. Same check as the Telegram guard and <a href="scam-check.html">Scam Check</a>.</td></tr>
         <tr><td><code>decide</code></td><td><code>input</code>, <code>template</code>, <code>threshold</code></td><td>A typed value per field with its confidence and route (<code>auto</code> or <code>review</code>). Templates: support, payments, moderation, leads.</td></tr>
         <tr><td><code>vireo_bonding_progress</code></td><td>none</td><td>Live $VIREO bonding progress read from Robinhood Chain, the same data as <a href="progress.html">/progress</a>.</td></tr>
+        <tr><td><code>vireo_security</code></td><td>none</td><td>Live checks on the $VIREO contract (mint, owner, proxy, pause, blacklist, fees, permit), the same data as <a href="security.html">/security</a>.</td></tr>
       </table>
       <p>Raw JSON-RPC works too, for a quick test:</p>
       <div class="code"><div class="hd"><span class="fname">shell</span><button class="copy">Copy</button></div>
