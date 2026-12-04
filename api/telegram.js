@@ -23,6 +23,7 @@ const crypto = require('node:crypto');
 const g = require('./_lib/guard.js');
 const { send, readJson } = require('./_lib/http.js');
 const { buybotKey } = require('./_lib/buys.js');
+const { progress, progressText } = require('./_lib/progress.js');
 const GROUP = () => process.env.TELEGRAM_CHAT_ID || '@usevireo';
 
 const TOKEN = () => process.env.TELEGRAM_BOT_TOKEN || '';
@@ -116,6 +117,11 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
   if (c) {
     if (c.cmd === 'ca' || c.cmd === 'contract') { await api.say(chat, g.CA_TEXT, m.message_id); return 'ca'; }
     if (c.cmd === 'links') { await api.say(chat, g.LINKS, m.message_id); return 'links'; }
+    if (c.cmd === 'progress' || c.cmd === 'bonding') {
+      const p = await (api.progress || progress)().catch(() => null);
+      await api.say(chat, p ? progressText(p) : 'Could not read Robinhood Chain right now. See usevireo.dev/progress', m.message_id);
+      return 'progress';
+    }
     if (c.cmd === 'check') {
       const target = c.args || (m.reply_to_message && (m.reply_to_message.text || m.reply_to_message.caption)) || '';
       if (!target) { await api.say(chat, 'Send /check followed by the message, or reply /check to a message.', m.message_id); return 'check-empty'; }
@@ -159,6 +165,7 @@ async function setup(res) {
   await tg('setMyCommands', { commands: [
     { command: 'check', description: 'Check a message for scam patterns' },
     { command: 'ca', description: 'Official $VIREO contract' },
+    { command: 'progress', description: 'Live $VIREO bonding progress' },
     { command: 'links', description: 'Website, docs, GitHub' },
     { command: 'help', description: 'What this bot does' },
   ] });

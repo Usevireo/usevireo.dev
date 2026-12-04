@@ -53,6 +53,7 @@ function checkReply(res) {
 const LINKS = [
   'Website: usevireo.dev',
   'Scam Check: usevireo.dev/scam-check',
+  'Bonding progress: usevireo.dev/progress',
   'Docs and free API: usevireo.dev/docs',
   'GitHub: github.com/Usevireo/vireo-playground',
   'Build record: heyresearch.xyz/project/vireo',
@@ -70,7 +71,7 @@ function welcome(names) {
 const VERIFY_CHOICES = ['🐦', '🐟', '🐸', '🐢'];
 const verifyPrompt = (name) => `Welcome, ${name}! 👋\n\nTo keep bots out, please tap the bird 🐦 below. You can chat once you have.`;
 
-const HELP = `I am the Vireo guard. In a group I warn about likely scams and spam. Here you can:\n\n/check <message> check any message (or reply /check to one)\n/ca official $VIREO contract\n/links website, docs, GitHub\n\nIn a private chat, just send or forward me a message and I will check it.`;
+const HELP = `I am the Vireo guard. In a group I warn about likely scams and spam. Here you can:\n\n/check <message> check any message (or reply /check to one)\n/ca official $VIREO contract\n/progress live bonding progress\n/links website, docs, GitHub\n\nIn a private chat, just send or forward me a message and I will check it.`;
 
 /* Parse "/cmd@bot args" into { cmd, args }. */
 function parseCommand(text) {

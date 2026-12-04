@@ -507,6 +507,7 @@
           <div class="tok-row"><span class="k">ticker</span><span><span class="chip">$VIREO</span></span></div>
           <div class="tok-row"><span class="k">network</span><span><span class="chip">Robinhood Chain</span></span></div>
           <div class="tok-row"><span class="k">launchpad</span><span>Pons</span></div>
+          <div class="tok-row"><span class="k">bonding</span><span><a href="progress.html" style="color:inherit"><span id="tokProg">live progress</span> →</a></span></div>
           <div class="tok-row"><span class="k">chart</span><span><a href="https://dexscreener.com/robinhood/0x5e4f605338b6dbfcdc8bb96273a3d6054c456b9a4485e3baf16cf02bbce1da63" target="_blank" rel="noopener" style="color:inherit">DEX Screener ↗</a></span></div>
           <div class="tok-row"><span class="k">community</span><span><a href="https://t.me/usevireo" target="_blank" rel="noopener" style="color:inherit">t.me/usevireo ↗</a></span></div>
           <div class="tok-row"><span class="k">app</span><span><a href="https://fomo.family/tokens/robinhood/0x1db2985a29fcd16a6c70f1c9f169440bd299bddf" target="_blank" rel="noopener" style="color:inherit">FOMO ↗</a></span></div>
@@ -534,6 +535,7 @@
       <button type="button" class="btn ghost" id="tokCopy">Copy contract address</button>
       <a class="btn ghost" href="https://x.com/usevireo" target="_blank" rel="noopener">Follow @usevireo</a>
       <a class="btn ghost" href="https://t.me/usevireo" target="_blank" rel="noopener">Join the Telegram ↗</a>
+      <a class="btn ghost" href="progress.html">Bonding progress →</a>
       <span class="tok-note">Always verify before you buy</span>
     </div>
     <p class="tok-disclaimer rv">$VIREO is a crypto asset. Its price can go to zero. Nothing on this website is financial, investment or legal advice. Check the rules that apply where you live before buying.</p>
@@ -960,5 +962,14 @@ wire($('#miniCube'),[[-.5,-.5,-.5,1,1,1],[-.3,-.3,-.3,.6,.6,.6]],.32,1.4);
 </script>
 <script src="auth-config.js"></script>
 <script src="auth.js"></script>
+<script>
+(function () {
+  var el = document.getElementById('tokProg'); if (!el) return;
+  var api = (location.hostname.indexOf('usevireo.dev') >= 0 ? '' : 'https://www.usevireo.dev') + '/api/progress';
+  fetch(api).then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
+    if (p) el.textContent = p.bonded ? 'bonded' : p.percent + '% of ' + p.target_eth.toFixed(2) + ' ETH';
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
