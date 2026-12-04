@@ -175,7 +175,7 @@ How each check works: usevireo.dev/security`
   let warning = g.groupWarning(res);
   if (!warning) return 'ok';
   if (!home) warning += `\n\n${g.GUARDED}`;
-  if (res.verdict === 'scam' && api.mode() === 'delete') {
+  if (res.verdict === 'scam' && home && api.mode() === 'delete') {
     const gone = await api.tg('deleteMessage', { chat_id: chat, message_id: m.message_id }).then(() => true, () => false);
     await api.say(chat, warning, gone ? undefined : m.message_id);
     return gone ? 'deleted' : 'warned';
