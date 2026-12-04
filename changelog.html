@@ -69,6 +69,13 @@
   <section class="day" id="2026-12-04">
     <time datetime="2026-12-04"><b>4 Dec 2026</b>Friday</time>
     <div class="entries">
+      <article class="e" id="security-checks"><div class="bar"><span>tool</span><span class="t">shipped</span></div><div class="bd">
+        <h2>$VIREO security, checked live</h2>
+        <ul><li>A new page reads the $VIREO contract on Robinhood Chain every time it opens and answers: can anyone mint, pause, blacklist, set a fee or change the code, and is there an owner key. All 8 checks pass today.</li>
+          <li>Each check shows how it was read: function selectors in the deployed bytecode and the EIP-1967 proxy slots. It also shows burned supply and how much the largest wallets hold.</li>
+          <li>Also as /api/security, /security in the Telegram bot and vireo_security in the MCP server.</li></ul>
+        <p class="ev"><span>evidence</span><a href="https://github.com/Usevireo/usevireo.dev/commit/99c45667831ce96917ab703a3fff6186703ac116" target="_blank" rel="noopener">Commit <code>99c4566</code></a></p>
+        <a class="go" href="security.html">See the checks →</a></div></article>
       <article class="e" id="mcp-server"><div class="bar"><span>api</span><span class="t">shipped</span></div><div class="bd">
         <h2>Vireo MCP server for AI agents</h2>
         <ul><li>Vireo is now a remote MCP server at usevireo.dev/api/mcp. Any MCP client, such as Claude Code, can add it and call Vireo as a tool. Free, no key, nothing stored.</li>
