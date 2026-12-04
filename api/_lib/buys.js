@@ -16,10 +16,15 @@ const CURVE_TRADE = '0xec36bf571f136799e8dc0b0b8bea4b04d8bd3d43de838aab0d5fc21d4
 const pad = (addr) => '0x' + addr.slice(2).toLowerCase().padStart(64, '0');
 
 async function rpc(method, params) {
-  const res = await fetch(RPC(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
-  const j = await res.json();
-  if (j.error) throw new Error(`${method}: ${j.error.message || 'rpc error'}`);
-  return j.result;
+  // the public RPC rate-limits bursts: back off and retry a few times
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(RPC(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+    const j = await res.json().catch(() => ({ error: { message: `HTTP ${res.status}` } }));
+    const limited = res.status === 429 || /too many/i.test((j.error && j.error.message) || '');
+    if (limited && attempt < 5) { await new Promise((r) => setTimeout(r, 400 * (attempt + 1))); continue; }
+    if (j.error) throw new Error(`${method}: ${j.error.message || 'rpc error'}`);
+    return j.result;
+  }
 }
 const hex = (n) => '0x' + n.toString(16);
 const num = (h) => parseInt(h, 16);
@@ -36,21 +41,26 @@ async function buysBetween(from, to) {
   // generous range, filtered by exact block time below
   const start = Math.max(0, latest - Math.ceil((nowTs - from + 30) * bps));
   const logs = await rpc('eth_getLogs', [{ address: TOKEN, fromBlock: hex(start), toBlock: hex(latest), topics: [TRANSFER, pad(CURVE)] }]);
+  // fetch block times and transactions in parallel batches (a day can have dozens of buys)
   const times = {};
-  for (const b of [...new Set(logs.map((l) => l.blockNumber))]) times[b] = num((await rpc('eth_getBlockByNumber', [b, false])).timestamp);
+  const blocks = [...new Set(logs.map((l) => l.blockNumber))];
+  for (let i = 0; i < blocks.length; i += 8) {
+    await Promise.all(blocks.slice(i, i + 8).map(async (bn) => { times[bn] = num((await rpc('eth_getBlockByNumber', [bn, false])).timestamp); }));
+  }
+  const inWindow = logs.filter((l) => times[l.blockNumber] >= from && times[l.blockNumber] < to);
   const out = [];
-  for (const l of logs) {
-    const ts = times[l.blockNumber];
-    if (ts < from || ts >= to) continue;
-    // what the buyer paid: the transaction value; if the buy went through another
-    // contract (value 0), fall back to the ETH in the curve's trade event
-    let wei = BigInt((await rpc('eth_getTransactionByHash', [l.transactionHash])).value);
-    if (!wei) {
-      const receipt = await rpc('eth_getTransactionReceipt', [l.transactionHash]);
-      const trade = receipt.logs.find((x) => x.address.toLowerCase() === CURVE && x.topics[0] === CURVE_TRADE);
-      if (trade) wei = BigInt('0x' + trade.data.slice(2, 66));
-    }
-    out.push({ tx: l.transactionHash, buyer: '0x' + l.topics[2].slice(26), tokens: Number(BigInt(l.data)) / 1e18, eth: Number(wei) / 1e18, ts });
+  for (let i = 0; i < inWindow.length; i += 8) {
+    out.push(...await Promise.all(inWindow.slice(i, i + 8).map(async (l) => {
+      // what the buyer paid: the transaction value; if the buy went through another
+      // contract (value 0), fall back to the ETH in the curve's trade event
+      let wei = BigInt((await rpc('eth_getTransactionByHash', [l.transactionHash])).value);
+      if (!wei) {
+        const receipt = await rpc('eth_getTransactionReceipt', [l.transactionHash]);
+        const trade = receipt.logs.find((x) => x.address.toLowerCase() === CURVE && x.topics[0] === CURVE_TRADE);
+        if (trade) wei = BigInt('0x' + trade.data.slice(2, 66));
+      }
+      return { tx: l.transactionHash, buyer: '0x' + l.topics[2].slice(26), tokens: Number(BigInt(l.data)) / 1e18, eth: Number(wei) / 1e18, ts: times[l.blockNumber] };
+    })));
   }
   return out;
 }
