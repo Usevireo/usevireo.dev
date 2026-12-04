@@ -342,7 +342,9 @@ data = res.json()
       </table>
       <p>Raw JSON-RPC works too, for a quick test:</p>
       <div class="code"><div class="hd"><span class="fname">shell</span><button class="copy">Copy</button></div>
-<pre class="on">curl https://www.usevireo.dev/api/mcp   -H <span class="s">"Content-Type: application/json"</span> -H <span class="s">"Accept: application/json, text/event-stream"</span>   -d <span class="s">'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"scam_check","arguments":{"message":"Send me your seed phrase to claim the airdrop"}}}'</span></pre></div>
+<pre class="on">curl https://www.usevireo.dev/api/mcp \
+  -H <span class="s">"Content-Type: application/json"</span> -H <span class="s">"Accept: application/json, text/event-stream"</span> \
+  -d<span class="s">'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"scam_check","arguments":{"message":"Send me your seed phrase to claim the airdrop"}}}'</span></pre></div>
       <p>The server is stateless: every POST gets a JSON answer and there is no session. The engine is rule-based, so a message that passes <code>scam_check</code> can still be a scam. Source: <a href="https://github.com/Usevireo/usevireo.dev/blob/main/api/mcp.js" target="_blank" rel="noopener">api/mcp.js on GitHub</a>.</p>
     </section>
 
