@@ -4,6 +4,8 @@
  * In a group it checks every message with the Vireo engine (moderation
  * template, strict thresholds, whole words) and warns about likely scams and
  * spam, or deletes them when GUARD_MODE=delete and the bot is an admin.
+ * Works in any group: the $VIREO group (@usevireo) also gets /ca, /links,
+ * /progress and /security; other groups get the guard only (usevireo.dev/guard).
  * New members are muted until they tap the right button (needs the bot's
  * "Ban users" admin right), then welcomed with the official contract. It answers /check,
  * /ca, /links and /help. In a private chat, any message is checked.
@@ -65,6 +67,12 @@ const MUTED = { can_send_messages: false, can_send_audios: false, can_send_docum
 const OPEN = Object.fromEntries(Object.keys(MUTED).map((k) => [k, true]));
 const cleanName = (u) => String((u && u.first_name) || 'friend').slice(0, 40);
 
+/* The $VIREO community group gets $VIREO talk; any other group gets plain Vireo Guard. */
+const isHome = (c) => Boolean(c) && (String(c.username || '').toLowerCase() === 'usevireo' ||
+  (Boolean(process.env.TELEGRAM_CHAT_ID) && String(c.id) === String(process.env.TELEGRAM_CHAT_ID)));
+const welcomeFor = (c, names) => (isHome(c) ? g.welcome(names) : g.welcomeOther(names));
+const VIREO_ONLY = new Set(['ca', 'contract', 'links', 'security', 'audit', 'progress', 'bonding']);
+
 function verifyKeyboard(chat, uid) {
   const order = g.VERIFY_CHOICES.map((e, i) => i).sort(() => Math.random() - 0.5);
   return { inline_keyboard: [order.map((i) => ({ text: g.VERIFY_CHOICES[i], callback_data: `v:${uid}:${i}:${sig(chat, uid, i, i === 0)}` }))] };
@@ -83,7 +91,7 @@ async function handleVerify(q, api) {
   await api.tg('restrictChatMember', { chat_id: chat, user_id: Number(uid), permissions: perms, use_independent_chat_permissions: true });
   await answer('Thanks, you are verified!');
   await api.tg('deleteMessage', { chat_id: chat, message_id: q.message.message_id }).catch(() => {});
-  await api.say(chat, g.welcome([cleanName(q.from)]));
+  await api.say(chat, welcomeFor(q.message.chat, [cleanName(q.from)]));
   return 'verified';
 }
 
@@ -94,10 +102,11 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
   if (!m || !m.chat || (m.from && m.from.is_bot)) return 'ignored';
   const chat = m.chat.id;
   const isPrivate = m.chat.type === 'private';
+  const home = isHome(m.chat);
 
   if (Array.isArray(m.new_chat_members) && m.new_chat_members.length) {
     const people = m.new_chat_members.filter((u) => !u.is_bot);
-    if (!people.length) { await api.say(chat, g.HELP); return 'intro'; }
+    if (!people.length) { await api.say(chat, home ? g.HELP : g.GROUP_INTRO); return 'intro'; }
     let asked = 0;
     for (const u of people.slice(0, 5)) {
       // mute until they pass the check; without the right to restrict, just welcome
@@ -107,7 +116,7 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
       asked++;
     }
     if (asked) return 'verify';
-    await api.say(chat, g.welcome(people.map(cleanName).slice(0, 5)));
+    await api.say(chat, welcomeFor(m.chat, people.map(cleanName).slice(0, 5)));
     return 'welcome';
   }
 
@@ -116,6 +125,8 @@ async function handleUpdate(update, api = { say, tg, mode: MODE }) {
 
   const c = g.parseCommand(text);
   if (c) {
+    // other groups only get the guard: no $VIREO commands there
+    if (!home && !isPrivate && VIREO_ONLY.has(c.cmd)) return 'ignored';
     if (c.cmd === 'ca' || c.cmd === 'contract') { await api.say(chat, g.CA_TEXT, m.message_id); return 'ca'; }
     if (c.cmd === 'links') { await api.say(chat, g.LINKS, m.message_id); return 'links'; }
     if (c.cmd === 'security' || c.cmd === 'audit') {
@@ -153,7 +164,7 @@ How each check works: usevireo.dev/security`
       await api.say(chat, `Buy alerts for ${GROUP()}.\n\nAsk a cron service (for example cron-job.org) to open this link every minute. Keep it private:\n\nhttps://www.usevireo.dev/api/buys?key=${buybotKey()}\n\nAdd &dry=1 to the end to see buys without posting.`);
       return 'buybot';
     }
-    if (c.cmd === 'start' || c.cmd === 'help') { await api.say(chat, g.HELP, m.message_id); return 'help'; }
+    if (c.cmd === 'start' || c.cmd === 'help') { await api.say(chat, home || isPrivate ? g.HELP : g.HELP_OTHER, m.message_id); return 'help'; }
     if (isPrivate) { await api.say(chat, g.HELP); return 'help'; }
     return 'ignored';
   }
@@ -161,8 +172,9 @@ How each check works: usevireo.dev/security`
   const res = g.check(text);
   if (isPrivate) { await api.say(chat, g.checkReply(res), m.message_id); return 'check'; }
 
-  const warning = g.groupWarning(res);
+  let warning = g.groupWarning(res);
   if (!warning) return 'ok';
+  if (!home) warning += `\n\n${g.GUARDED}`;
   if (res.verdict === 'scam' && api.mode() === 'delete') {
     const gone = await api.tg('deleteMessage', { chat_id: chat, message_id: m.message_id }).then(() => true, () => false);
     await api.say(chat, warning, gone ? undefined : m.message_id);

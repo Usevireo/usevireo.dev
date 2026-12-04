@@ -68,11 +68,20 @@ function welcome(names) {
   return `Welcome, ${who}! 👋\n\nThis is the Vireo community. Vireo builds decision models: typed answers with a confidence score. This chat is guarded by our own scam check.\n\n• Admins never DM you first.\n• Never share your seed phrase.\n• The only official contract is ${CA}\n\n/check a message · /ca contract · /links`;
 }
 
+/* Other groups: Vireo Guard works in any Telegram group, without $VIREO talk. */
+const GUARDED = '🛡 Guarded by Vireo · usevireo.dev/guard';
+function welcomeOther(names) {
+  const who = names.length ? names.join(', ') : 'there';
+  return `Welcome, ${who}! 👋\n\nThis group is protected by Vireo Guard.\n\n• Admins never DM you first.\n• Never share your seed phrase.\n• Not sure about a message? Reply /check to it.\n\n${GUARDED}`;
+}
+const GROUP_INTRO = `Hi! I'm Vireo Guard. I help keep this group safe:\n\n• New members tap a button to prove they are human (give me the "Ban users" admin right)\n• I warn about likely scams and spam (give me "Delete messages" too)\n• /check <message> checks any message\n\nMake me an admin with those two rights and I start right away. Free, and message text is never stored.\n\nusevireo.dev/guard`;
+const HELP_OTHER = `I am Vireo Guard. In this group I verify new members and warn about likely scams and spam.\n\n/check <message> check any message (or reply /check to one)\n\nAdd me to your own group for free: usevireo.dev/guard`;
+
 /* Join check: new members are muted until they tap the right picture. */
 const VERIFY_CHOICES = ['🐦', '🐟', '🐸', '🐢'];
 const verifyPrompt = (name) => `Welcome, ${name}! 👋\n\nTo keep bots out, please tap the bird 🐦 below. You can chat once you have.`;
 
-const HELP = `I am the Vireo guard. In a group I warn about likely scams and spam. Here you can:\n\n/check <message> check any message (or reply /check to one)\n/ca official $VIREO contract\n/progress live bonding progress\n/security live contract checks\n/links website, docs, GitHub\n\nIn a private chat, just send or forward me a message and I will check it.`;
+const HELP = `I am the Vireo guard. In a group I warn about likely scams and spam. Here you can:\n\n/check <message> check any message (or reply /check to one)\n/ca official $VIREO contract\n/progress live bonding progress\n/security live contract checks\n/links website, docs, GitHub\n\nIn a private chat, just send or forward me a message and I will check it.\n\nRun a Telegram group? Add me for free: usevireo.dev/guard`;
 
 /* Parse "/cmd@bot args" into { cmd, args }. */
 function parseCommand(text) {
@@ -80,4 +89,4 @@ function parseCommand(text) {
   return m ? { cmd: m[1].toLowerCase(), args: (m[2] || '').trim() } : null;
 }
 
-module.exports = { CA, THRESHOLD, check, groupWarning, checkReply, welcome, parseCommand, LINKS, CA_TEXT, HELP, wordsOf, VERIFY_CHOICES, verifyPrompt };
+module.exports = { CA, THRESHOLD, check, groupWarning, checkReply, welcome, parseCommand, LINKS, CA_TEXT, HELP, wordsOf, VERIFY_CHOICES, verifyPrompt, welcomeOther, GROUP_INTRO, HELP_OTHER, GUARDED };
